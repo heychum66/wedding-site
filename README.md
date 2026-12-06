@@ -51,7 +51,7 @@ Privacy: the schema turns on **row level security** with no policies, so Supabas
 At `/admin`, under **Invitations**:
 
 1. **Import CSV.** Export your guest spreadsheet as CSV. Columns: `Name` (required, or `First name` + `Last name`), `Phone`, `Email`, `Party size`. Header names are matched loosely ("Cell", "# of guests" work). One row per person or per household. Importing again updates matching names (blank cells never erase saved info), so keep editing the spreadsheet and re-import.
-2. Each guest gets a private link (`/rsvp?i=<code>`; older `/?i=<code>` links redirect there). It opens the RSVP tab with "Dear <name>", fills in their name and phone, and limits the party to their seats. Their reply is tied to their row, so the list shows who has replied.
+2. Each guest gets a private link (`/invite?i=<code>`; older `/?i=<code>` links redirect there). It opens their digital invitation (its own page: the invitation card, the reply form, the two stops, a link to the full site) with "Dear <name>", fills in their name and phone, and limits the party to their seats. Their reply is tied to their row, so the list shows who has replied.
 3. **Text invite** (on a phone) opens Messages with their number and the invite text filled in; tap send. It's marked as texted. Guests without a phone get **Copy message** instead. **Download with links** gives a CSV of everyone's link for a mail merge.
 4. The text is `inviteText` in `content/site.ts` (`{name}` and `{link}` get filled in).
 

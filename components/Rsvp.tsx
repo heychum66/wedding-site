@@ -25,6 +25,8 @@ type Props = {
   deadline: string;
   requireContact: boolean;
   dateLabel: string;
+  /** Show the "Dear …, we've saved N seats" block for invite links. Off where the page greets them itself. */
+  greet?: boolean;
 };
 
 const blank = (meals: string[]) => ({
@@ -43,7 +45,7 @@ const blank = (meals: string[]) => ({
   website: "",
 });
 
-export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLabel }: Props) {
+export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLabel, greet = true }: Props) {
   const [f, setF] = useState(() => blank(meals));
   const [saved, setSaved] = useState<Reply | null>(null);
   const [editing, setEditing] = useState(false);
@@ -158,7 +160,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
   // A one-person invite with a plus-one gets a yes/no instead of a party count; a solo invite gets neither.
   const plusMode = Boolean(guest?.plus_one_allowed) && seats === 2;
   const solo = Boolean(guest) && seats === 1;
-  const greeting = guest && (
+  const greeting = greet && guest && (
     <div className="invite-hi">
       <span className="eyebrow">Your invitation</span>
       <h3>Dear {guest.name}</h3>
