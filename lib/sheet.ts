@@ -1,6 +1,7 @@
 import "server-only";
 import { after } from "next/server";
 import type { GuestRow, RsvpRow } from "@/lib/db";
+import { getSettings } from "@/lib/settings";
 
 // Copies every RSVP to a Google Sheet through a small Apps Script web app (see
 // scripts/google-sheet.gs). It is a second record that doesn't depend on the database:
@@ -82,7 +83,10 @@ export function logToSheet(events: SheetEvent[]) {
   if (!sheetEnabled() || !events.length) return;
   after(async () => {
     try {
-      await sendToSheet(events);
+      // Replies made while test mode is on are labelled, so they're easy to spot and clear later.
+      const test = await getSettings().then((s) => s.test_mode).catch(() => false);
+      // The label goes on the action: the sheet script reads the status to update or remove rows.
+      await sendToSheet(test ? events.map((e) => ({ ...e, action: `TEST MODE · ${e.action}` })) : events);
     } catch (err) {
       console.error("google sheet log failed", err, JSON.stringify(events));
     }

@@ -56,10 +56,13 @@ export default function AdminGuests({
   guests,
   inviteText,
   couple,
+  test,
 }: {
   guests: GuestListRow[];
   inviteText: string;
   couple: { first: string; second: string };
+  /** Test mode: invite texts go to this number instead of the guest's (null means none set yet). */
+  test: { on: boolean; phone: string | null };
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -177,6 +180,7 @@ export default function AdminGuests({
   });
 
   function markTexted(g: GuestListRow) {
+    if (test.on) return; // a test text didn't reach the guest
     const now = new Date().toISOString();
     setRows((rs) => rs.map((r) => (r.id === g.id ? { ...r, texted_at: now } : r)));
     fetch(`/api/admin/guests/${g.id}/texted`, { method: "POST", keepalive: true }).catch(() => {});
@@ -364,13 +368,17 @@ export default function AdminGuests({
                 <td style={{ whiteSpace: "nowrap" }}>{g.texted_at ? when(g.texted_at) : "–"}</td>
                 <td>
                   <span className="acts">
-                    {g.phone ? (
+                    {test.on && !test.phone ? (
+                      <button className="del go" type="button" disabled title="Add your phone in the test mode box at the top">
+                        Text invite
+                      </button>
+                    ) : (test.on ? test.phone : g.phone) ? (
                       <a
                         className="del go"
-                        href={`sms:${smsNumber(g.phone)}?&body=${encodeURIComponent(message(g))}`}
+                        href={`sms:${smsNumber((test.on ? test.phone : g.phone)!)}?&body=${encodeURIComponent(message(g))}`}
                         onClick={() => markTexted(g)}
                       >
-                        Text invite
+                        {test.on ? "Text invite (to you)" : "Text invite"}
                       </a>
                     ) : (
                       <button className="del go" type="button" onClick={() => copy(g, "text")}>

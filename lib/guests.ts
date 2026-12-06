@@ -64,7 +64,8 @@ export const emailEnabled = () => Boolean(process.env.GMAIL_USER && process.env.
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export async function sendInviteEmail(to: string, guest: GuestRow, link: string) {
+/** `testFor`: test mode is on, so this goes to the couple's test inbox instead of this address. */
+export async function sendInviteEmail(to: string, guest: GuestRow, link: string, testFor?: string) {
   const { names } = site;
   const couple = `${names.first} & ${names.second}`;
   const dateLong = new Date(`${site.date}T12:00:00`).toLocaleDateString("en-US", {
@@ -104,5 +105,12 @@ export async function sendInviteEmail(to: string, guest: GuestRow, link: string)
     // Google shows app passwords with spaces ("abcd efgh ijkl mnop"); either form works.
     auth: { user, pass: process.env.GMAIL_APP_PASSWORD!.replace(/\s/g, "") },
   });
-  await mail.sendMail({ from: { name: couple, address: user }, to, subject: `You're invited: ${couple}`, text, html });
+  const subject = `You're invited: ${couple}`;
+  await mail.sendMail({
+    from: { name: couple, address: user },
+    to,
+    subject: testFor ? `[TEST] ${subject} (would have gone to ${testFor})` : subject,
+    text,
+    html,
+  });
 }
