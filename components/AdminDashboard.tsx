@@ -136,25 +136,25 @@ export default function AdminDashboard({
             )}
             {sorted.map((r) => (
               <tr key={r.id}>
-                <td><b>{r.name}</b>{r.email && <small><a href={`mailto:${r.email}`}>{r.email}</a></small>}</td>
-                <td><span className={"pill " + (r.attending ? "y" : "n")}>{r.attending ? "Yes" : "No"}</span></td>
-                <td>{r.attending ? r.party_size : "–"}{r.attending && r.plus_one_name && <small>+ {r.plus_one_name}</small>}</td>
-                <td>
+                <td className="c-name"><b>{r.name}</b>{r.email && <small><a href={`mailto:${r.email}`}>{r.email}</a></small>}</td>
+                <td data-label="Reply"><span className={"pill " + (r.attending ? "y" : "n")}>{r.attending ? "Yes" : "No"}</span></td>
+                <td data-label="Party">{r.attending ? r.party_size : "–"}{r.attending && r.plus_one_name && <small>+ {r.plus_one_name}</small>}</td>
+                <td data-label="Dinner">
                   {r.attending
                     ? people(r).map((p, i) => (
                         <span className="who" key={i}>{r.party.length > 0 && <small>{p.label}</small>}{dash(p.meal)}</span>
                       ))
                     : "–"}
                 </td>
-                <td>
+                <td data-label="Allergies">
                   {people(r).some((p) => p.allergies)
                     ? people(r).filter((p) => p.allergies).map((p, i) => (
                         <span className="who" key={i}>{r.party.length > 0 && <small>{p.label}</small>}<b className="allergy">{p.allergies}</b></span>
                       ))
                     : "–"}
                 </td>
-                <td>{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : "–"}</td>
-                <td>
+                <td data-label="Phone">{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : "–"}</td>
+                <td data-label="Address">
                   {r.address_street || r.address_city ? (
                     <>
                       {r.address_street}
@@ -162,10 +162,10 @@ export default function AdminDashboard({
                     </>
                   ) : "–"}
                 </td>
-                <td>{dash(r.song)}</td>
-                <td>{dash(r.note)}</td>
-                <td style={{ whiteSpace: "nowrap" }}>{when(r.updated_at)}</td>
-                <td>
+                <td data-label="Song">{dash(r.song)}</td>
+                <td data-label="Note">{dash(r.note)}</td>
+                <td data-label="Updated" style={{ whiteSpace: "nowrap" }}>{when(r.updated_at)}</td>
+                <td className="c-acts">
                   {confirming === r.id ? (
                     <span className="confirm">
                       <button className="del sure" type="button" onClick={() => remove(r.id)}>Yes, delete</button>
