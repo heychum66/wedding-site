@@ -135,7 +135,10 @@ function confirm(req: Request, row: RsvpRow, guest: GuestRow | null, changed: bo
       const s = await getSettings();
       if (s.test_mode && !s.test_email) return;
       const to = s.test_mode ? s.test_email! : row.email!;
-      await sendConfirmationEmail(to, row, link, changed, s.test_mode ? row.email! : undefined);
+      await sendConfirmationEmail(to, row, link, changed, {
+        firstName: guest?.first_name,
+        testFor: s.test_mode ? row.email! : undefined,
+      });
     } catch (err) {
       console.error("confirmation email failed", err);
     }
