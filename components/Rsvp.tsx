@@ -202,7 +202,6 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       </p>
     </div>
   );
-  const emailBox = invite && canEmail ? <EmailMe invite={invite} /> : null;
 
   if (saved && !editing) {
     return (
@@ -389,52 +388,6 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
         {status.text}
       </div>
     </form>
-    {emailBox}
     </>
-  );
-}
-
-/** "Email me this invitation": sends the guest's own link to the address they type, nowhere else. */
-function EmailMe({ invite }: { invite: string }) {
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState({ text: "", err: false });
-  const [busy, setBusy] = useState(false);
-
-  async function send(e: FormEvent) {
-    e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setStatus({ text: "That email doesn't look right.", err: true });
-      return;
-    }
-    setBusy(true);
-    setStatus({ text: "Sending…", err: false });
-    try {
-      const res = await fetch("/api/invite/email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invite, email: email.trim() }),
-      });
-      const d = await res.json().catch(() => ({}));
-      setStatus(
-        res.ok
-          ? { text: d.test ? `Test mode: sent to ${d.sentTo} instead of ${email.trim()}.` : `Sent to ${email.trim()}. Check your inbox.`, err: false }
-          : { text: d.error ?? "That didn't go through. Try again.", err: true },
-      );
-    } catch {
-      setStatus({ text: "That didn't go through. Check your connection and try again.", err: true });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form className="email-me" onSubmit={send} noValidate>
-      <div className="f">
-        <label htmlFor="r-invite-email">Want this invitation by email too?</label>
-        <input id="r-invite-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} />
-      </div>
-      <button className="btn ghost" type="submit" disabled={busy}>Email it to me</button>
-      <div className={"status" + (status.err ? " err" : "")} role="status">{status.text}</div>
-    </form>
   );
 }
