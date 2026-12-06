@@ -6,6 +6,7 @@ import { people, type Companion } from "@/lib/party";
 export type AdminRow = {
   id: string;
   name: string;
+  email: string | null;
   attending: boolean;
   party_size: number;
   meal: string | null;
@@ -135,7 +136,7 @@ export default function AdminDashboard({
             )}
             {sorted.map((r) => (
               <tr key={r.id}>
-                <td><b>{r.name}</b></td>
+                <td><b>{r.name}</b>{r.email && <small><a href={`mailto:${r.email}`}>{r.email}</a></small>}</td>
                 <td><span className={"pill " + (r.attending ? "y" : "n")}>{r.attending ? "Yes" : "No"}</span></td>
                 <td>{r.attending ? r.party_size : "–"}{r.attending && r.plus_one_name && <small>+ {r.plus_one_name}</small>}</td>
                 <td>

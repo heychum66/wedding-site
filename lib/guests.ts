@@ -3,7 +3,8 @@ import { randomBytes } from "node:crypto";
 import nodemailer from "nodemailer";
 import { z } from "zod";
 import { site } from "@/content/site";
-import { db, type GuestRow } from "@/lib/db";
+import { db, type GuestRow, type RsvpRow } from "@/lib/db";
+import { people } from "@/lib/party";
 
 export const newInviteToken = () => randomBytes(9).toString("base64url");
 
@@ -42,6 +43,7 @@ export const isDuplicateName = (err: unknown) => (err as { code?: string })?.cod
 export const publicGuest = (g: GuestRow) => ({
   name: g.name,
   first_name: g.first_name,
+  email: g.email,
   party_size: g.party_size,
   phone: g.phone,
   plus_one_allowed: g.plus_one_allowed,
@@ -116,18 +118,96 @@ export async function sendInviteEmail(to: string, guest: GuestRow, link: string,
 <p style="margin:16px 0 0;${caps};font-size:11px;color:rgba(250,246,236,.7)">${esc(reply)}</p>
 </td></tr></table></body></html>`;
 
+  await send(to, `You're invited: ${couple}`, text, html, testFor);
+}
+
+/** Sends from the couple's Gmail. `testFor` marks a test-mode copy with who it would have gone to. */
+async function send(to: string, subject: string, text: string, html: string, testFor?: string) {
   const user = process.env.GMAIL_USER!;
   const mail = nodemailer.createTransport({
     service: "gmail",
     // Google shows app passwords with spaces ("abcd efgh ijkl mnop"); either form works.
     auth: { user, pass: process.env.GMAIL_APP_PASSWORD!.replace(/\s/g, "") },
   });
-  const subject = `You're invited: ${couple}`;
   await mail.sendMail({
-    from: { name: couple, address: user },
+    from: { name: `${site.names.first} & ${site.names.second}`, address: user },
     to,
     subject: testFor ? `[TEST] ${subject} (would have gone to ${testFor})` : subject,
     text,
     html,
   });
+}
+
+type Confirmed = Pick<RsvpRow, "name" | "attending" | "party_size" | "meal" | "allergies" | "party" | "song" | "note">;
+
+/**
+ * "We got your RSVP": what they told us, in the invitation's colors. Sent after every save, so
+ * a changed reply gets a fresh copy. `link` is where they can change it (their invite link).
+ */
+export async function sendConfirmationEmail(to: string, r: Confirmed, link: string, changed: boolean, testFor?: string) {
+  const { names, invitation: inv, reception } = site;
+  const first = r.name.split(/\s+/)[0];
+  const ps = people({ ...r, party: r.party ?? [] });
+  const lines: [string, string][] = r.attending
+    ? ps.map((p) => [p.label, [p.meal, p.allergies && `Allergies: ${p.allergies}`].filter(Boolean).join(" · ")])
+    : [];
+  const deadline = site.rsvpDeadlineLabel.replace(/^By/, "by");
+  const headline = r.attending ? "You're on the list" : "We'll miss you";
+  const intro = r.attending
+    ? `Thank you, ${first}! ${r.party_size === 1 ? "We can't wait to celebrate with you." : `We can't wait to celebrate with all ${r.party_size} of you.`}`
+    : `Thank you for letting us know, ${first}. We'll raise a glass for you.`;
+  const text = [
+    headline,
+    "",
+    intro,
+    "",
+    ...(r.attending
+      ? [
+          ...lines.map(([who, what]) => `${who}: ${what}`),
+          "",
+          `${inv.date}`,
+          `${site.ceremony.time} Mass at ${site.ceremony.name}, ${site.ceremony.street}, ${site.ceremony.city}`,
+          `Reception to follow at ${reception.name}, ${reception.street}, ${reception.city}`,
+          "Formal attire · Adults only",
+          "",
+        ]
+      : []),
+    `Need to change something? You can update your reply ${deadline}:`,
+    link,
+  ].join("\n");
+
+  const serif = "'Playfair Display','Times New Roman',Times,serif;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1";
+  const sans = "'Hanken Grotesk','Helvetica Neue',Arial,sans-serif";
+  const caps = `font-family:${sans};font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#C9A54C`;
+  const rows = lines
+    .map(
+      ([who, what]) => `<tr><td style="padding:12px 0;border-top:1px solid rgba(201,165,76,.3);text-align:left">
+<div style="${caps}">${esc(who)}</div><div style="margin-top:4px;font-family:${serif};font-size:18px;color:#FAF6EC">${esc(what)}</div></td></tr>`,
+    )
+    .join("");
+  const html = `<!doctype html><html><head><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Hanken+Grotesk:wght@500&display=swap" rel="stylesheet"></head>
+<body style="margin:0;background:#0B1A33;color:#FAF6EC">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="background:#0B1A33"><tr><td align="center" style="padding:36px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="max-width:520px;background:#0B1A33;border:1px solid #C9A54C"><tr><td style="padding:8px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid rgba(201,165,76,.45)"><tr><td align="center" style="padding:40px 26px 36px">
+<p style="margin:0;${caps}">${esc(names.first)} &amp; ${esc(names.second)}${changed ? " &middot; Reply updated" : ""}</p>
+<h1 style="margin:16px 0 0;font-family:${serif};font-weight:400;font-size:40px;line-height:1.1;color:#E3C77A">${headline}</h1>
+<div style="width:70px;height:1px;background:#C9A54C;margin:22px auto"></div>
+<p style="margin:0 auto;max-width:360px;font-family:${serif};font-style:italic;font-size:18px;line-height:1.5;color:#FAF6EC">${esc(intro)}</p>
+${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:380px;margin:26px auto 0">${rows}</table>` : ""}
+${
+  r.attending
+    ? `<p style="margin:28px 0 0;font-family:${serif};font-size:20px;line-height:1.4;color:#FAF6EC">${esc(inv.date)}<br>${esc(site.ceremony.time)}</p>
+<p style="margin:16px 0 0;line-height:2;${caps};color:#E3C77A">${esc(site.ceremony.name)}<br>then ${esc(reception.name)}</p>
+<p style="margin:18px 0 0;${caps}">Formal attire &middot; Adults only</p>`
+    : ""
+}
+</td></tr></table></td></tr></table>
+<p style="margin:26px 0 0"><a href="${esc(link)}" style="display:inline-block;border:1px solid #D9BC74;color:#E3C77A;text-decoration:none;padding:14px 28px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:3px;text-transform:uppercase">Change my reply</a></p>
+<p style="margin:14px 0 0;font-family:${sans};font-size:13px;color:rgba(250,246,236,.65)">You can update it ${esc(deadline)}.</p>
+</td></tr></table></body></html>`;
+
+  const subject = changed ? `Your RSVP is updated: ${names.first} & ${names.second}` : `We got your RSVP: ${names.first} & ${names.second}`;
+  await send(to, subject, text, html, testFor);
 }

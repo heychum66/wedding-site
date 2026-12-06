@@ -6,6 +6,7 @@ import { allergySummary, companionNames, dinnerSummary } from "@/lib/party";
 
 const HEADERS = [
   "Name",
+  "Email",
   "Attending",
   "Party size",
   "Guests with them",
@@ -30,6 +31,7 @@ export async function GET() {
   const rows = await db()<RsvpRow[]>`select * from rsvps order by updated_at desc`;
   const lines = [HEADERS, ...rows.map((r) => [
     r.name,
+    r.email,
     r.attending ? "Yes" : "No",
     r.attending ? r.party_size : "",
     companionNames(r) || r.plus_one_name,

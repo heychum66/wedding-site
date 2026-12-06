@@ -23,6 +23,7 @@ export function db() {
 export type RsvpRow = {
   id: string;
   name: string;
+  email: string | null;
   attending: boolean;
   party_size: number;
   meal: string | null;
@@ -62,6 +63,7 @@ export type GuestRow = {
 export const RSVP_COLUMNS = [
   "id",
   "name",
+  "email",
   "attending",
   "party_size",
   "meal",

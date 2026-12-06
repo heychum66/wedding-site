@@ -21,6 +21,12 @@ const contact = (max: number, msg: string) => (site.requireContact ? required(ma
 export const rsvpSchema = z
   .object({
     name: required(200, "Add your name so we know who's coming."),
+    email: z
+      .string({ error: "Add your email so we can send you a confirmation." })
+      .trim()
+      .toLowerCase()
+      .max(200)
+      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Add your email so we can send you a confirmation."),
     attending: z.boolean(),
     party_size: z.coerce.number().int().min(1).max(site.maxPartySize).default(1),
     meal: z.string().trim().max(60).optional().nullable(),
@@ -65,6 +71,7 @@ export type RsvpInput = z.infer<typeof rsvpSchema>;
 export function publicReply(r: RsvpRow) {
   return {
     name: r.name,
+    email: r.email,
     attending: r.attending,
     party_size: r.party_size,
     meal: r.meal,

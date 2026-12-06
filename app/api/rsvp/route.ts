@@ -1,7 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { db, type GuestRow, type RsvpRow } from "@/lib/db";
-import { emailEnabled, guestByToken, publicGuest } from "@/lib/guests";
+import { after } from "next/server";
+import { emailEnabled, guestByToken, inviteUrl, publicGuest, sendConfirmationEmail, siteUrl } from "@/lib/guests";
+import { getSettings } from "@/lib/settings";
 import { logToSheet, sheetEvent } from "@/lib/sheet";
 import {
   RSVP_COOKIE,
@@ -47,9 +49,9 @@ export async function GET(req: Request) {
     });
   }
   const token = await currentToken();
-  if (!token) return json({ reply: null, closed: rsvpClosed() });
+  if (!token) return json({ reply: null, closed: rsvpClosed(), email: emailEnabled() });
   const [row] = await db()<RsvpRow[]>`select * from rsvps where edit_token = ${token}`;
-  return json({ reply: row ? publicReply(row) : null, closed: rsvpClosed() });
+  return json({ reply: row ? publicReply(row) : null, closed: rsvpClosed(), email: emailEnabled() });
 }
 
 async function parse(req: Request) {
@@ -83,18 +85,20 @@ async function parse(req: Request) {
 async function saveForGuest(guest: GuestRow, r: RsvpInput) {
   const token = randomBytes(24).toString("base64url");
   const [row] = await db()<(RsvpRow & { edit_token: string })[]>`
-    insert into rsvps (edit_token, guest_id, name, attending, party_size, meal, allergies, party, song, note, plus_one_name,
+    insert into rsvps (edit_token, guest_id, name, email, attending, party_size, meal, allergies, party, song, note, plus_one_name,
                        phone, address_street, address_city, address_state, address_zip)
-    values (${token}, ${guest.id}, ${r.name}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.allergies}, ${db().json(r.party)}, ${r.song}, ${r.note},
+    values (${token}, ${guest.id}, ${r.name}, ${r.email}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.allergies}, ${db().json(r.party)}, ${r.song}, ${r.note},
             ${r.plus_one_name}, ${r.phone}, ${r.address_street}, ${r.address_city}, ${r.address_state}, ${r.address_zip})
     on conflict (guest_id) do update set
-      name = excluded.name, attending = excluded.attending, party_size = excluded.party_size,
+      name = excluded.name, email = excluded.email, attending = excluded.attending, party_size = excluded.party_size,
       meal = excluded.meal, allergies = excluded.allergies, party = excluded.party, song = excluded.song, note = excluded.note, plus_one_name = excluded.plus_one_name,
       phone = excluded.phone,
       address_street = excluded.address_street, address_city = excluded.address_city,
       address_state = excluded.address_state, address_zip = excluded.address_zip,
       updated_at = now()
     returning *`;
+  // The email they confirmed with becomes the one on file for them.
+  await db()`update guests set email = ${r.email} where id = ${guest.id}`;
   // Their answer is the final word on the plus-one, so the guest list follows it.
   if (guest.plus_one_allowed) {
     await db()`update guests set plus_one = ${r.attending && r.party_size > 1} where id = ${guest.id}`;
@@ -119,6 +123,28 @@ async function saveAndLog(action: string, data: RsvpInput, guest: GuestRow | nul
   return row;
 }
 
+/**
+ * Emails the guest what they told us, after the response is sent. In test mode it goes to the
+ * couple's test inbox instead. A failure is logged and never undoes the saved reply.
+ */
+function confirm(req: Request, row: RsvpRow, guest: GuestRow | null, changed: boolean) {
+  if (!emailEnabled() || !row.email) return;
+  const link = guest ? inviteUrl(siteUrl(req), guest.invite_token) : `${siteUrl(req)}/rsvp`;
+  after(async () => {
+    try {
+      const s = await getSettings();
+      if (s.test_mode && !s.test_email) return;
+      const to = s.test_mode ? s.test_email! : row.email!;
+      await sendConfirmationEmail(to, row, link, changed, s.test_mode ? row.email! : undefined);
+    } catch (err) {
+      console.error("confirmation email failed", err);
+    }
+  });
+}
+
+/** A reply saved for an invite is "changed" when the row already existed. */
+const wasChanged = (row: RsvpRow) => row.updated_at.getTime() - row.created_at.getTime() > 1000;
+
 export async function POST(req: Request) {
   const { data, guest, error } = await parse(req);
   if (error) return error;
@@ -126,6 +152,7 @@ export async function POST(req: Request) {
   if (data.website) return json({ reply: publicReplyFrom(data) }, 201);
   if (guest) {
     const row = await saveAndLog("Invite reply", data, guest, () => saveForGuest(guest, data));
+    confirm(req, row!, guest, wasChanged(row!));
     return json({ reply: publicReply(row!) }, 201);
   }
 
@@ -133,14 +160,15 @@ export async function POST(req: Request) {
   const token = randomBytes(24).toString("base64url");
   const row = await saveAndLog("New reply", data, null, async () => {
     const [row] = await db()<RsvpRow[]>`
-      insert into rsvps (edit_token, name, attending, party_size, meal, allergies, party, song, note, plus_one_name,
+      insert into rsvps (edit_token, name, email, attending, party_size, meal, allergies, party, song, note, plus_one_name,
                          phone, address_street, address_city, address_state, address_zip)
-      values (${token}, ${r.name}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.allergies}, ${db().json(r.party)}, ${r.song}, ${r.note},
+      values (${token}, ${r.name}, ${r.email}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.allergies}, ${db().json(r.party)}, ${r.song}, ${r.note},
               ${r.plus_one_name}, ${r.phone}, ${r.address_street}, ${r.address_city}, ${r.address_state}, ${r.address_zip})
       returning *`;
     return row;
   });
   await setToken(token);
+  confirm(req, row!, null, false);
   return json({ reply: publicReply(row!), edit_token: token }, 201);
 }
 
@@ -151,6 +179,7 @@ export async function PUT(req: Request) {
   if (data.website) return json({ reply: publicReplyFrom(data) });
   if (guest) {
     const row = await saveAndLog("Invite reply", data, guest, () => saveForGuest(guest, data));
+    confirm(req, row!, guest, wasChanged(row!));
     return json({ reply: publicReply(row!) });
   }
   if (!token) return json({ error: "We couldn't find your earlier reply. Send a new one." }, 404);
@@ -159,7 +188,7 @@ export async function PUT(req: Request) {
   const row = await saveAndLog("Changed reply", data, null, async () => {
     const [row] = await db()<RsvpRow[]>`
       update rsvps set
-        name = ${r.name}, attending = ${r.attending}, party_size = ${r.party_size}, meal = ${r.meal},
+        name = ${r.name}, email = ${r.email}, attending = ${r.attending}, party_size = ${r.party_size}, meal = ${r.meal},
         allergies = ${r.allergies}, party = ${db().json(r.party)}, plus_one_name = ${r.plus_one_name}, song = ${r.song}, note = ${r.note}, phone = ${r.phone},
         address_street = ${r.address_street}, address_city = ${r.address_city},
         address_state = ${r.address_state}, address_zip = ${r.address_zip},
@@ -170,6 +199,7 @@ export async function PUT(req: Request) {
   });
   if (!row) return json({ error: "We couldn't find your earlier reply. Send a new one." }, 404);
   await setToken(token); // refresh the one-year expiry
+  confirm(req, row, null, true);
   return json({ reply: publicReply(row) });
 }
 
