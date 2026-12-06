@@ -617,3 +617,8 @@ body{margin:0}
 .hero .datebox{color:#FAF6EC}
 .hero .datebox small{color:#E3C77A}
 .hero{border-bottom:1px solid rgba(217,188,116,.28)}
+.done-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.done-list li{padding:10px 0;border-top:1px solid var(--line)}
+.done-list li:last-child{border-bottom:1px solid var(--line)}
+.done-list b{display:block;font:500 .72rem var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.done-list small{display:block;color:var(--ink-soft);font-size:.9rem}

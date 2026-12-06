@@ -162,7 +162,7 @@ export async function sendConfirmationEmail(
   const deadline = site.rsvpDeadlineLabel.replace(/^By/, "by");
   const headline = r.attending ? "You're on the list" : "We'll miss you";
   const intro = r.attending
-    ? `Thank you, ${first}! ${r.party_size === 1 ? "We can't wait to celebrate with you." : `We can't wait to celebrate with all ${r.party_size} of you.`}`
+    ? `Thank you, ${first}! ${r.party_size === 1 ? "We can't wait to celebrate with you." : r.party_size === 2 ? "We can't wait to celebrate with you both." : `We can't wait to celebrate with all ${r.party_size} of you.`}`
     : `Thank you for letting us know, ${first}. We'll raise a glass for you.`;
   const text = [
     headline,
