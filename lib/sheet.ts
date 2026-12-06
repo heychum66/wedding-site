@@ -30,7 +30,7 @@ export type SheetEvent = {
 
 type ReplyFields = Pick<
   RsvpRow,
-  | "name" | "attending" | "party_size" | "plus_one_name" | "meal" | "allergies" | "party" | "phone" | "song" | "note"
+  | "name" | "email" | "attending" | "party_size" | "plus_one_name" | "meal" | "allergies" | "party" | "phone" | "song" | "note"
   | "address_street" | "address_city" | "address_state" | "address_zip"
 >;
 
@@ -52,7 +52,8 @@ export function sheetEvent(
     plus_one_name: companionNames(r) || (r.plus_one_name ?? ""),
     // Each person's dinner and allergies share the Dinner cell, so the deployed sheet script needs no new column.
     meal: dinnerSummary(r),
-    phone: r.phone ?? "",
+    // Email shares the Phone cell, so the deployed sheet script needs no new column.
+    phone: [r.phone, r.email].filter(Boolean).join(" · "),
     street: r.address_street ?? "",
     city: r.address_city ?? "",
     state: r.address_state ?? "",

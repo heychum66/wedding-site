@@ -5,6 +5,7 @@ import { dinnerSummary } from "@/lib/party";
 
 type Reply = {
   name: string;
+  email: string | null;
   attending: boolean;
   party_size: number;
   meal: string | null;
@@ -20,7 +21,7 @@ type Reply = {
   address_zip: string | null;
 };
 
-type Guest = { name: string; party_size: number; phone: string | null; plus_one_allowed?: boolean; plus_one?: boolean | null };
+type Guest = { name: string; email?: string | null; party_size: number; phone: string | null; plus_one_allowed?: boolean; plus_one?: boolean | null };
 
 type Props = {
   meals: string[];
@@ -34,6 +35,7 @@ type Props = {
 
 const blank = (meals: string[]) => ({
   name: "",
+  email: "",
   att: "yes" as "yes" | "no",
   party: "2",
   meal: meals[0] ?? "",
@@ -73,14 +75,14 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { reply: Reply | null; closed?: boolean; guest?: Guest; email?: boolean } | null) => {
         setClosed(d?.closed ?? Date.now() > new Date(deadline).getTime());
+        setCanEmail(Boolean(d?.email));
         if (d?.guest) {
           const g = d.guest;
           setInvite(code);
           setGuest(g);
-          setCanEmail(Boolean(d.email));
           // Plus-one invites start at "Just me" unless you've already marked them as bringing someone.
           const party = g.plus_one_allowed && g.party_size === 2 ? (g.plus_one ? "2" : "1") : String(g.party_size);
-          setF((s) => ({ ...s, name: g.name, party, phone: g.phone ?? "" }));
+          setF((s) => ({ ...s, name: g.name, email: g.email ?? "", party, phone: g.phone ?? "" }));
         }
         if (!d?.reply) return;
         const r = d.reply;
@@ -89,6 +91,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
         setF((s) => ({
           ...s,
           name: r.name,
+          email: r.email ?? s.email,
           att: r.attending ? "yes" : "no",
           party: String(r.party_size || 2),
           meal: r.meal || s.meal,
@@ -124,9 +127,15 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       nameRef.current?.focus();
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) {
+      setStatus({ text: "Add your email so we can send you a confirmation.", err: true });
+      document.getElementById("r-email")?.focus();
+      return;
+    }
     const yes = f.att === "yes";
     const body = {
       name,
+      email: f.email.trim(),
       attending: yes,
       party_size: yes ? Number(f.party) : 1,
       meal: yes ? f.meal : null,
@@ -206,13 +215,13 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
             ? `${saved.plus_one_name ? `You and ${saved.plus_one_name}` : `Party of ${saved.party_size}`}. Dinner: ${dinnerSummary(saved)}. See you ${dateLabel}.`
             : "Thanks for letting us know. We'll raise a glass for you."}
         </p>
+        {saved.email && canEmail && <p className="fine" style={{ margin: 0 }}>We&apos;ve emailed a confirmation to {saved.email}.</p>}
         {!closed && (
           <button className="btn ghost" style={{ justifySelf: "start" }} type="button" onClick={() => setEditing(true)}>
             Change my reply
           </button>
         )}
       </div>
-      {emailBox}
       </>
     );
   }
@@ -235,6 +244,10 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       <div className="f">
         <label htmlFor="r-name">Your name</label>
         <input id="r-name" ref={nameRef} autoComplete="name" placeholder="First and last" required value={f.name} onChange={set("name")} maxLength={200} />
+      </div>
+      <div className="f">
+        <label htmlFor="r-email">Email</label>
+        <input id="r-email" type="email" autoComplete="email" inputMode="email" placeholder="We'll send your confirmation here" required value={f.email} onChange={set("email")} maxLength={200} />
       </div>
       {guest && !greet && (
         <p className="seat-note">
