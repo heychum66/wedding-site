@@ -8,6 +8,7 @@ import { db, type GuestRow, type RsvpRow } from "@/lib/db";
 import { sheetEnabled } from "@/lib/sheet";
 import AdminDashboard, { type AdminRow } from "@/components/AdminDashboard";
 import AdminGuests, { type GuestListRow } from "@/components/AdminGuests";
+import AdminTabs from "@/components/AdminTabs";
 import AdminTestMode from "@/components/AdminTestMode";
 import { getSettings } from "@/lib/settings";
 
@@ -48,16 +49,26 @@ async function GuestList() {
     replied_party: g.replied_party,
   }));
   return (
-    <>
-      <AdminTestMode settings={settings} />
-      <AdminDashboard rows={data} meals={site.meals} sheet={sheetEnabled()} />
-      <AdminGuests
-        guests={invites}
-        inviteText={site.inviteText}
-        couple={site.names}
-        test={{ on: settings.test_mode, phone: settings.test_phone }}
-      />
-    </>
+    <AdminTabs
+      testMode={settings.test_mode}
+      panels={[
+        {
+          id: "guests",
+          label: "Guests",
+          badge: invites.length,
+          node: (
+            <AdminGuests
+              guests={invites}
+              inviteText={site.inviteText}
+              couple={site.names}
+              test={{ on: settings.test_mode, phone: settings.test_phone }}
+            />
+          ),
+        },
+        { id: "replies", label: "Replies", badge: data.length, node: <AdminDashboard rows={data} meals={site.meals} sheet={sheetEnabled()} /> },
+        { id: "test", label: "Test mode", node: <AdminTestMode settings={settings} /> },
+      ]}
+    />
   );
 }
 

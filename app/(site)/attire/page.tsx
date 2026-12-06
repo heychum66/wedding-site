@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import DressUp from "@/components/DressUp";
-import NextTab from "@/components/NextTab";
 import SectionHead from "@/components/SectionHead";
 
 export const metadata: Metadata = { title: "Attire · Evan & Remy" };
@@ -14,7 +13,6 @@ export default function Attire() {
           <DressUp />
         </div>
       </section>
-      <NextTab href="/travel" label="Getting to Pittsburgh" />
     </>
   );
 }

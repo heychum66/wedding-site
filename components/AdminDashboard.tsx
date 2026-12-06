@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 export type AdminRow = {
   id: string;
@@ -37,7 +35,6 @@ export default function AdminDashboard({
   /** The Google Sheet is connected, so offer to copy every reply to it. */
   sheet: boolean;
 }) {
-  const router = useRouter();
   const [rows, setRows] = useState(initial);
   const [desc, setDesc] = useState(true);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -80,15 +77,10 @@ export default function AdminDashboard({
     }
   }
 
-  async function logout() {
-    await fetch("/api/admin/logout", { method: "POST" });
-    router.replace("/admin/login");
-  }
-
   return (
     <div className="owner">
       <div className="admin-bar">
-        <span className="eyebrow" style={{ color: "var(--gold)" }}>Only you two can see this</span>
+        <h3>Replies</h3>
         <div className="admin-acts">
           <a className="btn" href="/api/admin/rsvps.csv">Download CSV</a>
           {sheet && (
@@ -96,11 +88,8 @@ export default function AdminDashboard({
               {syncing ? "Syncing…" : "Sync to Google Sheet"}
             </button>
           )}
-          <Link className="btn ghost" href="/">View site</Link>
-          <button className="btn ghost" type="button" onClick={logout}>Log out</button>
         </div>
       </div>
-      <h3>Guest list so far</h3>
       <div className="totals">
         <div>{coming}<small>Coming</small></div>
         <div>{declines}<small>Can&apos;t make it</small></div>

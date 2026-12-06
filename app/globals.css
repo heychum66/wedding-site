@@ -78,10 +78,10 @@ nav ul a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--gold)}
 .tick .u{font:500 .72rem var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);margin-top:8px}
 
 /* sections */
-section.s{padding-block:clamp(64px,10vw,120px)}
-.shead{display:grid;justify-items:center;text-align:center;gap:14px;margin-bottom:54px}
+section.s{padding-block:clamp(44px,7vw,88px)}
+.shead{display:grid;justify-items:center;text-align:center;gap:12px;margin-bottom:clamp(28px,5vw,48px)}
 .shead .span{order:-1;font:italic 400 1rem/1 var(--display);color:var(--ink-soft)}
-.shead h2{font:400 clamp(2.6rem,7vw,5rem)/1 var(--display)}
+.shead h2{font:400 clamp(2.4rem,6vw,4.2rem)/1 var(--display)}
 .shead::after{content:"";width:60px;height:1px;background:var(--gold);margin-top:6px}
 
 
@@ -156,12 +156,12 @@ th{font:500 .72rem var(--body);letter-spacing:.26em;text-transform:uppercase;col
 /* faq + footer */
 .faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;max-width:980px;margin:0 auto}
 /* Every answer is visible; no tapping to open. */
-.qa{border-bottom:1px solid var(--line);padding-block:24px}
+.qa{border-bottom:1px solid var(--line);padding-block:18px}
 .qa h3{font:400 1.35rem/1.25 var(--display);margin:0}
 .qa p{margin:8px 0 0;color:var(--ink-soft);max-width:55ch}
 @media (max-width:760px){.faq{grid-template-columns:1fr}}
-footer{padding-block:80px 64px;text-align:center}
-footer .big{font:italic 400 clamp(2.6rem,8vw,6rem)/1 var(--display)}
+footer{padding-block:44px 40px;text-align:center}
+footer .big{font:italic 400 clamp(2rem,6vw,3.6rem)/1 var(--display)}
 footer p{color:var(--ink-soft);margin-top:18px;font:500 .76rem var(--body);letter-spacing:.32em;text-transform:uppercase}
 
 
@@ -440,19 +440,6 @@ body{margin:0}
 /* ===== tabs ===== */
 .site{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .site>main{flex:1}
-.tiles-sec{padding-block:clamp(48px,7vw,88px)}
-.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.tile{position:relative;display:grid;gap:8px;padding:26px 24px 24px;border:1px solid var(--line);background:var(--white);color:var(--ink);text-decoration:none;transition:border-color .25s,transform .25s,box-shadow .25s}
-.tile b{font:400 1.9rem/1.05 var(--display)}
-.tile .arrow{position:absolute;right:22px;bottom:22px;color:var(--gold);font-size:1.3rem;transition:transform .25s}
-.tile:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 18px 40px -30px rgba(19,38,79,.5)}
-.tile:hover .arrow{transform:translateX(4px)}
-.rsvp-tile{background:var(--sapphire);border-color:var(--sapphire);color:var(--white)}
-.rsvp-tile .eyebrow,.rsvp-tile .arrow{color:var(--gold-hi)}
-.next-tab{padding-block:0 clamp(48px,7vw,80px);display:flex;justify-content:flex-end}
-.next-tab a{display:grid;justify-items:end;gap:4px;text-decoration:none;color:var(--ink);font:italic 400 1.6rem/1.1 var(--display)}
-.next-tab small{font:500 .74rem var(--body);font-style:normal;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
-.next-tab a:hover span{color:var(--gold)}
 
 /* Add to calendar: one button, a menu of calendar apps under it. */
 .cal .caret{font-size:.9em;transition:transform .2s}
@@ -591,3 +578,28 @@ body{margin:0}
    Font shorthands elsewhere reset this, hence !important; counters keep fixed-width digits. */
 *{font-variant-numeric:lining-nums!important}
 .count *,.ring *,.admin .totals *{font-variant-numeric:lining-nums tabular-nums!important}
+
+/* Attire: on phones a For him / For her switch shows one outfit at a time. */
+.dress-switch{display:none}
+@media (max-width:980px){
+  .dress-switch{display:flex;justify-content:center;gap:0;margin:0 auto 20px;width:max-content;border:1px solid var(--gold)}
+  .dress-switch button{background:none;border:0;padding:10px 22px;font:500 .74rem var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer}
+  .dress-switch button[aria-selected="true"]{background:var(--sapphire);color:#fff}
+  .dress.show-him .dcard:nth-child(2),.dress.show-her .dcard:nth-child(1){display:none}
+}
+
+/* ===== /admin tabs ===== */
+.admin-tabs{position:sticky;top:0;z-index:15;margin:0 -16px 26px;padding:10px 16px 0;background:#0B1A33;border-bottom:1px solid var(--line)}
+.admin-tabs-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 18px}
+.admin-tabs [role="tablist"]{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.admin-tabs [role="tab"]{background:none;border:0;border-bottom:2px solid transparent;padding:12px 14px;font:500 .78rem var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+.admin-tabs [role="tab"][aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+.admin-tabs .badge{margin-left:8px;padding:1px 7px;border-radius:999px;background:rgba(217,188,116,.18);color:var(--gold);font-size:.7rem;letter-spacing:0}
+.admin-tabs-end{display:flex;align-items:center;gap:14px;padding-bottom:10px;font:500 .72rem var(--body);letter-spacing:.16em;text-transform:uppercase}
+.admin-tabs-end a,.admin-tabs-end .linklike{color:var(--ink-soft);text-decoration:none;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.admin-tabs-end a:hover,.admin-tabs-end .linklike:hover{color:var(--gold)}
+.admin-tabs .mode{border:0;padding:5px 10px;font:600 .68rem var(--body);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.admin-tabs .mode.test{background:var(--gold);color:#0B1A33}
+.admin-tabs .mode.live{background:#7FD1A8;color:#0B1A33}
+.admin .admin-panel > .owner{margin-top:0;border-top:0;padding-top:0}
+.admin .admin-panel .testmode{margin-bottom:0}

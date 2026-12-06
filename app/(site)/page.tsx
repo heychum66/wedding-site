@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { site } from "@/content/site";
 import { googleCalendarUrl, outlookCalendarUrl } from "@/lib/calendar";
 import { dateFull, weekday } from "@/lib/dates";
@@ -18,14 +17,6 @@ const CALENDARS = [
   { label: "Outlook", href: outlookCalendarUrl },
 ];
 
-const TILES = [
-  { href: "/the-day", eyebrow: "Venue & schedule", title: "The day" },
-  { href: "/attire", eyebrow: "What to wear", title: "Attire" },
-  { href: "/travel", eyebrow: "Getting to Pittsburgh", title: "Travel" },
-  { href: "/registry", eyebrow: "If you'd like", title: "Registry" },
-  { href: "/faq", eyebrow: "Good to know", title: "Questions" },
-  { href: "/rsvp", eyebrow: site.rsvpDeadlineLabel, title: "RSVP" },
-];
 
 export default function Home() {
   return (
@@ -53,21 +44,6 @@ export default function Home() {
 
       <Countdown target={site.ceremonyStart} />
 
-      <section className="s tiles-sec">
-        <div className="wrap">
-          <ul className="tiles">
-            {TILES.map((t) => (
-              <li key={t.href}>
-                <Link href={t.href} className={t.href === "/rsvp" ? "tile rsvp-tile" : "tile"}>
-                  <span className="eyebrow">{t.eyebrow}</span>
-                  <b>{t.title}</b>
-                  <span className="arrow" aria-hidden="true">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
     </>
   );
 }
