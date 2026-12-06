@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { dinnerSummary } from "@/lib/party";
 
 type Reply = {
   name: string;
   attending: boolean;
   party_size: number;
   meal: string | null;
-  allergies?: string | null;
+  allergies: string | null;
   song: string | null;
   note: string | null;
   plus_one_name?: string | null;
+  party?: { name: string | null; meal: string | null; allergies: string | null }[];
   phone: string | null;
   address_street: string | null;
   address_city: string | null;
@@ -43,9 +45,13 @@ const blank = (meals: string[]) => ({
   zip: "",
   song: "",
   note: "",
-  plusName: "",
+  others: [] as Other[],
   website: "",
 });
+
+/** Someone after the first seat, as typed in the form. */
+type Other = { name: string; meal: string; allergies: string };
+const blankOther = (meals: string[]): Other => ({ name: "", meal: meals[0] ?? "", allergies: "" });
 
 export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLabel, greet = true }: Props) {
   const [f, setF] = useState(() => blank(meals));
@@ -94,11 +100,19 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
           zip: r.address_zip ?? "",
           song: r.song ?? "",
           note: r.note ?? "",
-          plusName: r.plus_one_name ?? "",
+          others: (r.party ?? []).map((p) => ({ name: p.name ?? "", meal: p.meal || s.meal, allergies: p.allergies ?? "" })),
         }));
       })
       .catch(() => {});
   }, [deadline]);
+
+  const setOther = (i: number, k: keyof Other) => (e: { target: { value: string } }) =>
+    setF((s) => {
+      const others = [...s.others];
+      while (others.length <= i) others.push(blankOther(meals));
+      others[i] = { ...others[i], [k]: e.target.value };
+      return { ...s, others };
+    });
 
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
 
@@ -124,7 +138,12 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       address_zip: f.zip.trim(),
       song: f.song.trim().slice(0, 140),
       note: f.note.trim().slice(0, 600),
-      plus_one_name: yes && Number(f.party) > 1 ? f.plusName.trim().slice(0, 120) : "",
+      party: yes
+        ? Array.from({ length: Number(f.party) - 1 }, (_, i) => {
+            const o = f.others[i] ?? blankOther(meals);
+            return { name: o.name.trim().slice(0, 120), meal: o.meal, allergies: o.allergies.trim().slice(0, 300) };
+          })
+        : [],
       website: f.website,
       ...(invite ? { invite } : {}),
     };
@@ -164,6 +183,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
   // A one-person invite with a plus-one gets a yes/no instead of a party count; a solo invite gets neither.
   const plusMode = Boolean(guest?.plus_one_allowed) && seats === 2;
   const solo = Boolean(guest) && seats === 1;
+  const extra = f.att === "yes" ? Math.max(0, Number(f.party) - 1) : 0;
   const greeting = greet && guest && (
     <div className="invite-hi">
       <span className="eyebrow">Your invitation</span>
@@ -183,7 +203,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
         <h3>{saved.attending ? "You're on the list" : "We'll miss you"}</h3>
         <p style={{ margin: 0 }}>
           {saved.attending
-            ? `${saved.plus_one_name ? `You and ${saved.plus_one_name}` : `Party of ${saved.party_size}`}, ${(saved.meal ?? "").toLowerCase()} for dinner.${saved.allergies ? ` We've noted: ${saved.allergies}.` : ""} See you ${dateLabel}.`
+            ? `${saved.plus_one_name ? `You and ${saved.plus_one_name}` : `Party of ${saved.party_size}`}. Dinner: ${dinnerSummary(saved)}. See you ${dateLabel}.`
             : "Thanks for letting us know. We'll raise a glass for you."}
         </p>
         {!closed && (
@@ -213,7 +233,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
     {greeting}
     <form onSubmit={submit} noValidate>
       <div className="f">
-        <label htmlFor="r-name">Your name(s)</label>
+        <label htmlFor="r-name">Your name</label>
         <input id="r-name" ref={nameRef} autoComplete="name" placeholder="First and last" required value={f.name} onChange={set("name")} maxLength={200} />
       </div>
       <fieldset className="f">
@@ -225,7 +245,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
           <label htmlFor="att-n">Celebrating from afar</label>
         </div>
       </fieldset>
-      <div className="two" hidden={f.att !== "yes"}>
+      <div hidden={f.att !== "yes" || solo}>
         {plusMode ? (
           <div className="f">
             <label htmlFor="r-count">Bringing a plus-one?</label>
@@ -244,27 +264,54 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
             </select>
           </div>
         )}
-        <div className="f">
-          <label htmlFor="r-meal">Dinner</label>
-          <select id="r-meal" value={f.meal} onChange={set("meal")}>
-            {meals.map((m) => (
-              <option key={m}>{m}</option>
-            ))}
-          </select>
-        </div>
       </div>
       {f.att === "yes" && (
-        <div className="f">
-          <label htmlFor="r-allergy">Food allergies or dietary needs</label>
-          <input id="r-allergy" placeholder="Leave blank if none" value={f.allergies} onChange={set("allergies")} maxLength={300} />
+        <div className={extra ? "person" : undefined}>
+          {extra > 0 && <p className="person-h">You</p>}
+          <div className="two">
+            <div className="f">
+              <label htmlFor="r-meal">{extra ? "Your dinner" : "Dinner"}</label>
+              <select id="r-meal" value={f.meal} onChange={set("meal")}>
+                {meals.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </div>
+            <div className="f">
+              <label htmlFor="r-allergy">{extra ? "Your food allergies" : "Food allergies"}</label>
+              <input id="r-allergy" placeholder="Leave blank if none" value={f.allergies} onChange={set("allergies")} maxLength={300} />
+            </div>
+          </div>
         </div>
       )}
-      {plusMode && f.att === "yes" && f.party === "2" && (
-        <div className="f">
-          <label htmlFor="r-plus">Your plus-one&apos;s name (optional)</label>
-          <input id="r-plus" placeholder="So we can save them a place card" value={f.plusName} onChange={set("plusName")} maxLength={120} />
-        </div>
-      )}
+      {f.att === "yes" &&
+        Array.from({ length: extra }, (_, i) => {
+          const o = f.others[i] ?? blankOther(meals);
+          const who = plusMode ? "Your plus-one" : `Guest ${i + 2}`;
+          return (
+            <fieldset className="person" key={i}>
+              <legend className="person-h">{who}</legend>
+              <div className="f">
+                <label htmlFor={`r-o${i}-name`}>Name (if you know it)</label>
+                <input id={`r-o${i}-name`} placeholder="For their place card" value={o.name} onChange={setOther(i, "name")} maxLength={120} />
+              </div>
+              <div className="two">
+                <div className="f">
+                  <label htmlFor={`r-o${i}-meal`}>Their dinner</label>
+                  <select id={`r-o${i}-meal`} value={o.meal} onChange={setOther(i, "meal")}>
+                    {meals.map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="f">
+                  <label htmlFor={`r-o${i}-allergy`}>Their food allergies</label>
+                  <input id={`r-o${i}-allergy`} placeholder="Leave blank if none" value={o.allergies} onChange={setOther(i, "allergies")} maxLength={300} />
+                </div>
+              </div>
+            </fieldset>
+          );
+        })}
       <div className="f">
         <label htmlFor="r-phone">Phone{opt}</label>
         <input id="r-phone" type="tel" autoComplete="tel" placeholder="For day-of updates" value={f.phone} onChange={set("phone")} maxLength={40} required={req} />

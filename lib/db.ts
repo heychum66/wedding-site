@@ -27,6 +27,8 @@ export type RsvpRow = {
   party_size: number;
   meal: string | null;
   allergies: string | null;
+  /** Everyone after the first seat. */
+  party: { name: string | null; meal: string | null; allergies: string | null }[];
   song: string | null;
   note: string | null;
   phone: string | null;

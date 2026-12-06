@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { site } from "@/content/site";
 import { db, type RsvpRow } from "@/lib/db";
+import { companionNames } from "@/lib/party";
 
 export const RSVP_COOKIE = "er_rsvp";
 export const RSVP_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -26,8 +27,11 @@ export const rsvpSchema = z
     allergies: trimmed(300),
     song: trimmed(140),
     note: trimmed(600),
-    /** Only asked on invites that include a plus-one. */
-    plus_one_name: trimmed(120),
+    /** Everyone after the first seat: name if they know it, plus their own dinner and allergies. */
+    party: z
+      .array(z.object({ name: trimmed(120), meal: z.string().trim().max(60).nullable().default(null), allergies: trimmed(300) }))
+      .max(site.maxPartySize - 1)
+      .default([]),
     phone: contact(40, "Add a phone number."),
     address_street: contact(200, "Add your mailing address."),
     address_city: contact(100, "Add your city."),
@@ -43,12 +47,17 @@ export const rsvpSchema = z
     party_size: r.attending ? r.party_size : 1,
     meal: r.attending ? r.meal || null : null,
     allergies: r.attending ? r.allergies : null,
-    plus_one_name: r.attending && r.party_size > 1 ? r.plus_one_name : null,
+    party: r.attending ? r.party.slice(0, r.party_size - 1) : [],
   }))
+  .transform((r) => ({ ...r, plus_one_name: companionNames(r) || null }))
   .refine((r) => !r.attending || (r.meal && site.meals.includes(r.meal)), {
     message: "Pick a dinner option.",
     path: ["meal"],
-  });
+  })
+  .refine(
+    (r) => !r.attending || (r.party.length === r.party_size - 1 && r.party.every((p) => p.meal && site.meals.includes(p.meal))),
+    { message: "Pick a dinner for everyone in your party.", path: ["party"] },
+  );
 
 export type RsvpInput = z.infer<typeof rsvpSchema>;
 
@@ -60,6 +69,7 @@ export function publicReply(r: RsvpRow) {
     party_size: r.party_size,
     meal: r.meal,
     allergies: r.allergies,
+    party: r.party ?? [],
     song: r.song,
     note: r.note,
     plus_one_name: r.plus_one_name,

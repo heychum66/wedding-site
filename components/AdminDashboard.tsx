@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { people, type Companion } from "@/lib/party";
 
 export type AdminRow = {
   id: string;
@@ -9,6 +10,7 @@ export type AdminRow = {
   party_size: number;
   meal: string | null;
   allergies: string | null;
+  party: Companion[];
   song: string | null;
   note: string | null;
   plus_one_name: string | null;
@@ -44,9 +46,11 @@ export default function AdminDashboard({
   const yes = rows.filter((r) => r.attending);
   const coming = yes.reduce((a, r) => a + (r.party_size || 0), 0);
   const declines = rows.length - yes.length;
-  // The form asks for one dinner per party, so a party's choice counts once per person in it.
+  // Everyone picks their own dinner, so count people, not replies.
+  const everyone = yes.flatMap(people);
   const mealCounts = new Map<string, number>(meals.map((x) => [x, 0]));
-  for (const r of yes) if (r.meal) mealCounts.set(r.meal, (mealCounts.get(r.meal) ?? 0) + (r.party_size || 1));
+  for (const p of everyone) if (p.meal) mealCounts.set(p.meal, (mealCounts.get(p.meal) ?? 0) + 1);
+  const allergyCount = everyone.filter((p) => p.allergies).length;
 
   const sorted = useMemo(
     () => [...rows].sort((a, b) => (desc ? b.updated_at.localeCompare(a.updated_at) : a.updated_at.localeCompare(b.updated_at))),
@@ -100,7 +104,7 @@ export default function AdminDashboard({
         {[...mealCounts].map(([m, n]) => (
           <span key={m}><b>{n}</b>{m}</span>
         ))}
-        <span className="allergy-count"><b>{yes.filter((r) => r.allergies).length}</b>With allergies</span>
+        <span className="allergy-count"><b>{allergyCount}</b>With allergies</span>
       </div>
       {synced && <p className="status" role="status">{synced}</p>}
       <p className="status err" role="status">{error}</p>
@@ -134,8 +138,20 @@ export default function AdminDashboard({
                 <td><b>{r.name}</b></td>
                 <td><span className={"pill " + (r.attending ? "y" : "n")}>{r.attending ? "Yes" : "No"}</span></td>
                 <td>{r.attending ? r.party_size : "–"}{r.attending && r.plus_one_name && <small>+ {r.plus_one_name}</small>}</td>
-                <td>{dash(r.meal)}</td>
-                <td>{r.attending && r.allergies ? <b className="allergy">{r.allergies}</b> : "–"}</td>
+                <td>
+                  {r.attending
+                    ? people(r).map((p, i) => (
+                        <span className="who" key={i}>{r.party.length > 0 && <small>{p.label}</small>}{dash(p.meal)}</span>
+                      ))
+                    : "–"}
+                </td>
+                <td>
+                  {people(r).some((p) => p.allergies)
+                    ? people(r).filter((p) => p.allergies).map((p, i) => (
+                        <span className="who" key={i}>{r.party.length > 0 && <small>{p.label}</small>}<b className="allergy">{p.allergies}</b></span>
+                      ))
+                    : "–"}
+                </td>
                 <td>{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : "–"}</td>
                 <td>
                   {r.address_street || r.address_city ? (

@@ -2,12 +2,13 @@ import { cookies } from "next/headers";
 import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/admin-auth";
 import { csvCell as cell } from "@/lib/csv";
 import { db, type RsvpRow } from "@/lib/db";
+import { allergySummary, companionNames, dinnerSummary } from "@/lib/party";
 
 const HEADERS = [
   "Name",
   "Attending",
   "Party size",
-  "Plus-one name",
+  "Guests with them",
   "Dinner",
   "Allergies",
   "Phone",
@@ -31,9 +32,9 @@ export async function GET() {
     r.name,
     r.attending ? "Yes" : "No",
     r.attending ? r.party_size : "",
-    r.plus_one_name,
-    r.meal,
-    r.allergies,
+    companionNames(r) || r.plus_one_name,
+    dinnerSummary(r),
+    allergySummary(r),
     r.phone,
     r.address_street,
     r.address_city,

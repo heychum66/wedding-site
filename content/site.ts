@@ -66,7 +66,7 @@ export const site = {
   rsvpDeadlineLabel: "By August 1",
 
   /** The dinner choices in the RSVP dropdown and the admin meal counts. */
-  meals: ["Beef", "Pork", "Ravioli (vegetarian)"],
+  meals: ["Beef (gluten-free)", "Pork", "Ravioli (vegetarian)"],
   maxPartySize: 5,
   /** RSVP asks for phone + mailing address. false = optional, true = guests must fill them in. */
   requireContact: false,
@@ -129,7 +129,7 @@ export const faq: Faq[] = [
   },
   {
     q: "Will there be food?",
-    a: "Yes! Hors d'oeuvres during cocktail hour, then a seated dinner: beef, pork, or ravioli for our vegetarian friends. You'll pick your entrée when you RSVP, and there's a spot to tell us about any food allergies.",
+    a: "Yes! Hors d'oeuvres during cocktail hour, then a seated dinner: beef (gluten-free), pork, or ravioli for our vegetarian friends. Everyone in your party picks their own entrée when you RSVP, and there's a spot for food allergies.",
   },
   {
     q: "Will there be a bar?",
