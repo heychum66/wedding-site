@@ -26,6 +26,7 @@ alter table rsvps add column if not exists address_city text;
 alter table rsvps add column if not exists address_state text;
 alter table rsvps add column if not exists address_zip text;
 alter table rsvps add column if not exists allergies text;
+alter table rsvps add column if not exists party jsonb not null default '[]'::jsonb;
 
 create index if not exists rsvps_updated_at_idx on rsvps (updated_at desc);
 

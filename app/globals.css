@@ -121,6 +121,9 @@ section.s{padding-block:clamp(44px,7vw,88px)}
 form{display:grid;gap:22px;min-width:0}
 .f{display:grid;gap:6px;min-width:0}
 .f label,.f legend{font:500 .74rem var(--body);letter-spacing:.28em;text-transform:uppercase;color:var(--ink-soft)}
+.person{border:0;border-left:2px solid var(--gold);margin:0;padding:4px 0 4px 18px;display:grid;gap:18px;min-width:0}
+legend.person-h{margin-bottom:12px}
+.person-h{margin:0;padding:0;font:500 .74rem var(--body);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 .f input,.f select,.f textarea{width:100%;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:10px 2px;font:400 1.25rem var(--display);border-radius:0}
 .f select option{background:var(--paper);color:var(--ink)}
 .f input::placeholder,.f textarea::placeholder{color:var(--ink-soft);opacity:.6;font-style:italic}
@@ -407,6 +410,7 @@ body{margin:0}
 .admin-acts{display:flex;flex-wrap:wrap;gap:10px}
 .admin .meals{display:flex;flex-wrap:wrap;gap:8px 28px;margin:-6px 0 26px;color:var(--ink-soft)}
 .admin .allergy,.admin .allergy-count{color:#E3C77A}
+.admin .who{display:block}.admin .who+.who{margin-top:6px}
 .admin .meals b{font:400 1.4rem var(--display);color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums lining-nums}
 .admin table{min-width:1100px}
 .admin td small{display:block;color:var(--ink-soft)}

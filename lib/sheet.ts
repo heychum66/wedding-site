@@ -2,6 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import type { GuestRow, RsvpRow } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
+import { companionNames, dinnerSummary } from "@/lib/party";
 
 // Copies every RSVP to a Google Sheet through a small Apps Script web app (see
 // scripts/google-sheet.gs). It is a second record that doesn't depend on the database:
@@ -29,7 +30,7 @@ export type SheetEvent = {
 
 type ReplyFields = Pick<
   RsvpRow,
-  | "name" | "attending" | "party_size" | "plus_one_name" | "meal" | "allergies" | "phone" | "song" | "note"
+  | "name" | "attending" | "party_size" | "plus_one_name" | "meal" | "allergies" | "party" | "phone" | "song" | "note"
   | "address_street" | "address_city" | "address_state" | "address_zip"
 >;
 
@@ -48,9 +49,9 @@ export function sheetEvent(
     name: r.name,
     attending: r.attending ? "Yes" : "No",
     party_size: r.attending ? r.party_size : "",
-    plus_one_name: r.plus_one_name ?? "",
-    // Allergies share the Dinner cell, so the sheet script already deployed needs no new column.
-    meal: [r.meal, r.allergies && `Allergies: ${r.allergies}`].filter(Boolean).join(" · "),
+    plus_one_name: companionNames(r) || (r.plus_one_name ?? ""),
+    // Each person's dinner and allergies share the Dinner cell, so the deployed sheet script needs no new column.
+    meal: dinnerSummary(r),
     phone: r.phone ?? "",
     street: r.address_street ?? "",
     city: r.address_city ?? "",
