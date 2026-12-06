@@ -84,7 +84,7 @@ export async function sendInviteEmail(to: string, guest: GuestRow, link: string,
     where,
     "Formal attire",
     "",
-    `Kindly reply ${site.rsvpDeadlineLabel.toLowerCase()}:`,
+    `Kindly reply ${site.rsvpDeadlineLabel.replace(/^By/, "by")}:`,
     link,
   ].join("\n");
   const html = `<!doctype html><html><body style="margin:0;background:#FAF6EC;font-family:Georgia,serif;color:#13264F">
@@ -95,8 +95,8 @@ export async function sendInviteEmail(to: string, guest: GuestRow, link: string,
 <p style="margin:18px 0 26px;font-style:italic;font-size:18px;color:#5A6278">request the pleasure of your company at their wedding</p>
 <p style="margin:0;font-size:20px">${esc(dateLong)}</p>
 <p style="margin:6px 0 0;font-size:16px;color:#5A6278">${esc(where)} · Formal attire</p>
-<p style="margin:32px 0 0"><a href="${esc(link)}" style="display:inline-block;background:#163D8C;color:#FFFFFF;text-decoration:none;padding:14px 30px;font:bold 12px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase">RSVP</a></p>
-<p style="margin:18px 0 0;font:13px/1.5 Arial,sans-serif;color:#5A6278">Kindly reply ${esc(site.rsvpDeadlineLabel.toLowerCase())}.</p>
+<p style="margin:32px 0 0"><a href="${esc(link)}" style="display:inline-block;background:#14274A;color:#FFFFFF;text-decoration:none;padding:14px 30px;font:bold 12px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase">RSVP</a></p>
+<p style="margin:18px 0 0;font:13px/1.5 Arial,sans-serif;color:#5A6278">Kindly reply ${esc(site.rsvpDeadlineLabel.replace(/^By/, "by"))}.</p>
 </td></tr></table></td></tr></table></body></html>`;
 
   const user = process.env.GMAIL_USER!;

@@ -52,9 +52,8 @@ export const site = {
   /** The wording on the invitation card at /invite, line by line. */
   invitation: {
     request: "request the honour of your presence at the celebration of their marriage",
-    date: "Saturday, the eighteenth of September",
-    year: "two thousand twenty-seven",
-    time: "at two o'clock in the afternoon",
+    date: "Saturday, September 18, 2027",
+    time: "2:00 PM",
     place: "St. Stanislaus Kostka Church",
     city: "Pittsburgh, Pennsylvania",
     reception: "Reception to follow at Edgewood Country Club",
@@ -64,7 +63,7 @@ export const site = {
 
   /** RSVPs close at the end of this day (Eastern). The form switches to a "closed" message after. */
   rsvpDeadline: "2027-08-01T23:59:59-04:00",
-  rsvpDeadlineLabel: "By the first of August",
+  rsvpDeadlineLabel: "By August 1",
 
   /** Placeholders until the menu is set. These show in the RSVP dropdown and the admin meal counts. */
   meals: ["Beef", "Chicken", "Vegetarian", "Kids meal"],

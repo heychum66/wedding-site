@@ -7,8 +7,6 @@ import AddToCalendar from "@/components/AddToCalendar";
 import InviteGreeting from "@/components/InviteGreeting";
 import MapLinks from "@/components/MapLinks";
 import Rsvp from "@/components/Rsvp";
-import Spray from "@/components/Spray";
-import SprayAnimator from "@/components/SprayAnimator";
 
 export const metadata: Metadata = {
   title: "You're invited · Evan & Remy",
@@ -30,26 +28,19 @@ const CALENDARS = [
 export default function Invite() {
   return (
     <main className="inv">
-      <SprayAnimator />
-
       <section className="inv-top">
         <InviteGreeting />
         <div className="inv-card">
-          <Spray corner="tl" preset="card" index={20} />
-          <Spray corner="tr" preset="card" seed={5} index={21} />
-          <Spray corner="bl" preset="card" seed={9} index={22} />
-          <Spray corner="br" preset="card" seed={13} index={23} />
           <div className="mono" aria-hidden="true">E<span>&amp;</span>R</div>
           <h1 className="inv-names">
             {names.first}
             <span className="amp">&amp;</span>
             {names.second}
           </h1>
+          <div className="inv-rule" aria-hidden="true" />
           <p className="inv-request">{inv.request}</p>
           <p className="inv-when">
             {inv.date}
-            <br />
-            {inv.year}
             <br />
             {inv.time}
           </p>
@@ -62,7 +53,7 @@ export default function Invite() {
           <p className="inv-attire">Formal attire</p>
         </div>
         <a className="inv-next" href="#reply">
-          Kindly reply {site.rsvpDeadlineLabel.toLowerCase()}
+          Kindly reply {site.rsvpDeadlineLabel.replace(/^By/, "by")}
           <span aria-hidden="true">↓</span>
         </a>
       </section>
