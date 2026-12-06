@@ -11,13 +11,13 @@ export const site = {
   timezone: "America/New_York",
   /** What the countdown counts to: the Mass, 2pm Eastern. */
   ceremonyStart: "2027-09-18T14:00:00-04:00",
-  /** Used for the Google / Outlook / Apple calendar entries. Tentative. */
+  /** Used for the Google / Outlook / Apple calendar entries. */
   event: {
     title: "Evan & Remy's Wedding",
     start: "2027-09-18T14:00:00-04:00",
-    end: "2027-09-19T00:00:00-04:00",
+    end: "2027-09-18T22:30:00-04:00",
     description:
-      "Mass at St. Stanislaus Kostka Church (57 21st Street, Pittsburgh), then the reception at Edgewood Country Club (100 Churchill Road). Formal attire. Times are tentative; check the wedding site for updates.",
+      "2:00 PM Mass at St. Stanislaus Kostka Church (57 21st Street, Pittsburgh). Reception at Edgewood Country Club (100 Churchill Road): cocktails at 5:00, dinner at 6:00, last call at 10:00. Formal attire, adults only.",
   },
 
   /** First stop: the Mass. */
@@ -44,9 +44,9 @@ export const site = {
     parking: "Free parking in the club's lot.",
     /** Rows on The Day tab. */
     schedule: [
-      { t: "TBD", what: "Cocktail hour", note: "Drinks and passed hors d'oeuvres." },
-      { t: "TBD", what: "Dinner & dancing", note: "A seated dinner, then an open dance floor." },
-      { t: "Late", what: "Last call", note: "We'll be on the dance floor." },
+      { t: "5:00 PM", what: "Cocktail hour", note: "Drinks and passed hors d'oeuvres." },
+      { t: "6:00 PM", what: "Dinner & dancing", note: "A seated dinner, then an open dance floor." },
+      { t: "10:00 PM", what: "Last call", note: "One more song. Maybe two." },
     ],
   },
   /** The wording on the invitation card at /invite, line by line. */

@@ -4,7 +4,6 @@ import AddToCalendar from "@/components/AddToCalendar";
 import Countdown from "@/components/Countdown";
 import HeroShell from "@/components/HeroShell";
 import InviteRedirect from "@/components/InviteRedirect";
-import LivePanel from "@/components/LivePanel";
 import Names from "@/components/Names";
 import Spray from "@/components/Spray";
 
@@ -21,7 +20,6 @@ export default function Home() {
   return (
     <>
       <InviteRedirect />
-      <LivePanel />
 
       <HeroShell>
         <Spray corner="tl" preset="hero-big" index={0} />
