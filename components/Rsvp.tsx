@@ -7,6 +7,7 @@ type Reply = {
   attending: boolean;
   party_size: number;
   meal: string | null;
+  allergies?: string | null;
   song: string | null;
   note: string | null;
   plus_one_name?: string | null;
@@ -34,6 +35,7 @@ const blank = (meals: string[]) => ({
   att: "yes" as "yes" | "no",
   party: "2",
   meal: meals[0] ?? "",
+  allergies: "",
   phone: "",
   street: "",
   city: "",
@@ -84,6 +86,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
           att: r.attending ? "yes" : "no",
           party: String(r.party_size || 2),
           meal: r.meal || s.meal,
+          allergies: r.allergies ?? "",
           phone: r.phone ?? "",
           street: r.address_street ?? "",
           city: r.address_city ?? "",
@@ -113,6 +116,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       attending: yes,
       party_size: yes ? Number(f.party) : 1,
       meal: yes ? f.meal : null,
+      allergies: yes ? f.allergies.trim().slice(0, 300) : "",
       phone: f.phone.trim(),
       address_street: f.street.trim(),
       address_city: f.city.trim(),
@@ -179,7 +183,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
         <h3>{saved.attending ? "You're on the list" : "We'll miss you"}</h3>
         <p style={{ margin: 0 }}>
           {saved.attending
-            ? `${saved.plus_one_name ? `You and ${saved.plus_one_name}` : `Party of ${saved.party_size}`}, ${(saved.meal ?? "").toLowerCase()} for dinner. See you ${dateLabel}.`
+            ? `${saved.plus_one_name ? `You and ${saved.plus_one_name}` : `Party of ${saved.party_size}`}, ${(saved.meal ?? "").toLowerCase()} for dinner.${saved.allergies ? ` We've noted: ${saved.allergies}.` : ""} See you ${dateLabel}.`
             : "Thanks for letting us know. We'll raise a glass for you."}
         </p>
         {!closed && (
@@ -249,6 +253,12 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
           </select>
         </div>
       </div>
+      {f.att === "yes" && (
+        <div className="f">
+          <label htmlFor="r-allergy">Food allergies or dietary needs</label>
+          <input id="r-allergy" placeholder="Leave blank if none" value={f.allergies} onChange={set("allergies")} maxLength={300} />
+        </div>
+      )}
       {plusMode && f.att === "yes" && f.party === "2" && (
         <div className="f">
           <label htmlFor="r-plus">Your plus-one&apos;s name (optional)</label>
@@ -288,7 +298,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       </div>
       <div className="f">
         <label htmlFor="r-note">Note for Evan &amp; Remy</label>
-        <textarea id="r-note" rows={2} placeholder="Allergies, well wishes, bad jokes" value={f.note} onChange={set("note")} maxLength={600} />
+        <textarea id="r-note" rows={2} placeholder="Well wishes, bad jokes" value={f.note} onChange={set("note")} maxLength={600} />
       </div>
       {/* Honeypot: hidden from people and screen readers, irresistible to bots. */}
       <div className="hp" aria-hidden="true">

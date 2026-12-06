@@ -26,6 +26,7 @@ export type RsvpRow = {
   attending: boolean;
   party_size: number;
   meal: string | null;
+  allergies: string | null;
   song: string | null;
   note: string | null;
   phone: string | null;
@@ -62,6 +63,7 @@ export const RSVP_COLUMNS = [
   "attending",
   "party_size",
   "meal",
+  "allergies",
   "song",
   "note",
   "phone",

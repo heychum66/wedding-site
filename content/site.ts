@@ -65,8 +65,8 @@ export const site = {
   rsvpDeadline: "2027-08-01T23:59:59-04:00",
   rsvpDeadlineLabel: "By August 1",
 
-  /** Placeholders until the menu is set. These show in the RSVP dropdown and the admin meal counts. */
-  meals: ["Beef", "Chicken", "Vegetarian", "Kids meal"],
+  /** The dinner choices in the RSVP dropdown and the admin meal counts. */
+  meals: ["Beef", "Pork", "Ravioli (vegetarian)"],
   maxPartySize: 5,
   /** RSVP asks for phone + mailing address. false = optional, true = guests must fill them in. */
   requireContact: false,
@@ -129,7 +129,7 @@ export const faq: Faq[] = [
   },
   {
     q: "Will there be food?",
-    a: "Yes! Hors d'oeuvres during cocktail hour, then a seated dinner. You'll choose your entrée when you RSVP.",
+    a: "Yes! Hors d'oeuvres during cocktail hour, then a seated dinner: beef, pork, or ravioli for our vegetarian friends. You'll pick your entrée when you RSVP, and there's a spot to tell us about any food allergies.",
   },
   {
     q: "Will there be a bar?",
