@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/content/site";
 import { dateLong } from "@/lib/dates";
-import { LiveOpenButton } from "@/components/LivePanel";
 import MapLinks from "@/components/MapLinks";
 import SeatFinder from "@/components/SeatFinder";
 import { READY as SEATING_READY } from "@/content/seating";
@@ -56,7 +55,6 @@ export default function TheDay() {
           </ol>
           <div className="day-foot">
             <Link className="btn ghost" href="/rsvp">RSVP</Link>
-            <LiveOpenButton />
           </div>
         </div>
       </section>
