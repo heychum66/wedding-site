@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { site } from "@/content/site";
 import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/admin-auth";
 import { db, type GuestRow, type RsvpRow } from "@/lib/db";
+import { sheetEnabled } from "@/lib/sheet";
 import AdminDashboard, { type AdminRow } from "@/components/AdminDashboard";
 import AdminGuests, { type GuestListRow } from "@/components/AdminGuests";
 
@@ -45,7 +46,7 @@ async function GuestList() {
   }));
   return (
     <>
-      <AdminDashboard rows={data} meals={site.meals} />
+      <AdminDashboard rows={data} meals={site.meals} sheet={sheetEnabled()} />
       <AdminGuests guests={invites} inviteText={site.inviteText} couple={site.names} />
     </>
   );

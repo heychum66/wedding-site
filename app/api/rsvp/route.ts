@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { db, type GuestRow, type RsvpRow } from "@/lib/db";
 import { emailEnabled, guestByToken, publicGuest } from "@/lib/guests";
+import { logToSheet, sheetEvent } from "@/lib/sheet";
 import {
   RSVP_COOKIE,
   RSVP_COOKIE_MAX_AGE,
@@ -102,23 +103,45 @@ async function saveForGuest(guest: GuestRow, r: RsvpInput) {
   return row;
 }
 
+/**
+ * Runs a save and copies the result to the Google Sheet. If the database fails, the reply
+ * still goes to the sheet (marked not saved) before the guest sees the error, so it isn't lost.
+ */
+async function saveAndLog(action: string, data: RsvpInput, guest: GuestRow | null, save: () => Promise<RsvpRow | undefined>) {
+  let row: RsvpRow | undefined;
+  try {
+    row = await save();
+  } catch (err) {
+    logToSheet([sheetEvent(action, data, guest, "NOT SAVED ON SITE (database error)")]);
+    throw err;
+  }
+  if (row) logToSheet([sheetEvent(action, row, guest)]);
+  return row;
+}
+
 export async function POST(req: Request) {
   const { data, guest, error } = await parse(req);
   if (error) return error;
   // Bots fill in every field. Pretend it worked and store nothing.
   if (data.website) return json({ reply: publicReplyFrom(data) }, 201);
-  if (guest) return json({ reply: publicReply(await saveForGuest(guest, data)) }, 201);
+  if (guest) {
+    const row = await saveAndLog("Invite reply", data, guest, () => saveForGuest(guest, data));
+    return json({ reply: publicReply(row!) }, 201);
+  }
 
   const r = data;
   const token = randomBytes(24).toString("base64url");
-  const [row] = await db()<RsvpRow[]>`
-    insert into rsvps (edit_token, name, attending, party_size, meal, song, note,
-                       phone, address_street, address_city, address_state, address_zip)
-    values (${token}, ${r.name}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.song}, ${r.note},
-            ${r.phone}, ${r.address_street}, ${r.address_city}, ${r.address_state}, ${r.address_zip})
-    returning *`;
+  const row = await saveAndLog("New reply", data, null, async () => {
+    const [row] = await db()<RsvpRow[]>`
+      insert into rsvps (edit_token, name, attending, party_size, meal, song, note,
+                         phone, address_street, address_city, address_state, address_zip)
+      values (${token}, ${r.name}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.song}, ${r.note},
+              ${r.phone}, ${r.address_street}, ${r.address_city}, ${r.address_state}, ${r.address_zip})
+      returning *`;
+    return row;
+  });
   await setToken(token);
-  return json({ reply: publicReply(row), edit_token: token }, 201);
+  return json({ reply: publicReply(row!), edit_token: token }, 201);
 }
 
 export async function PUT(req: Request) {
@@ -126,19 +149,25 @@ export async function PUT(req: Request) {
   const { data, guest, error } = await parse(req);
   if (error) return error;
   if (data.website) return json({ reply: publicReplyFrom(data) });
-  if (guest) return json({ reply: publicReply(await saveForGuest(guest, data)) });
+  if (guest) {
+    const row = await saveAndLog("Invite reply", data, guest, () => saveForGuest(guest, data));
+    return json({ reply: publicReply(row!) });
+  }
   if (!token) return json({ error: "We couldn't find your earlier reply. Send a new one." }, 404);
 
   const r = data;
-  const [row] = await db()<RsvpRow[]>`
-    update rsvps set
-      name = ${r.name}, attending = ${r.attending}, party_size = ${r.party_size}, meal = ${r.meal},
-      song = ${r.song}, note = ${r.note}, phone = ${r.phone},
-      address_street = ${r.address_street}, address_city = ${r.address_city},
-      address_state = ${r.address_state}, address_zip = ${r.address_zip},
-      updated_at = now()
-    where edit_token = ${token}
-    returning *`;
+  const row = await saveAndLog("Changed reply", data, null, async () => {
+    const [row] = await db()<RsvpRow[]>`
+      update rsvps set
+        name = ${r.name}, attending = ${r.attending}, party_size = ${r.party_size}, meal = ${r.meal},
+        song = ${r.song}, note = ${r.note}, phone = ${r.phone},
+        address_street = ${r.address_street}, address_city = ${r.address_city},
+        address_state = ${r.address_state}, address_zip = ${r.address_zip},
+        updated_at = now()
+      where edit_token = ${token}
+      returning *`;
+    return row;
+  });
   if (!row) return json({ error: "We couldn't find your earlier reply. Send a new one." }, 404);
   await setToken(token); // refresh the one-year expiry
   return json({ reply: publicReply(row) });

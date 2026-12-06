@@ -27,7 +27,16 @@ const when = (iso: string) =>
 
 const dash = (v: string | null | undefined) => v || "–";
 
-export default function AdminDashboard({ rows: initial, meals }: { rows: AdminRow[]; meals: string[] }) {
+export default function AdminDashboard({
+  rows: initial,
+  meals,
+  sheet,
+}: {
+  rows: AdminRow[];
+  meals: string[];
+  /** The Google Sheet is connected, so offer to copy every reply to it. */
+  sheet: boolean;
+}) {
   const router = useRouter();
   const [rows, setRows] = useState(initial);
   const [desc, setDesc] = useState(true);
@@ -54,6 +63,23 @@ export default function AdminDashboard({ rows: initial, meals }: { rows: AdminRo
     else setError("Couldn't delete that reply. Try again.");
   }
 
+  const [syncing, setSyncing] = useState(false);
+  const [synced, setSynced] = useState("");
+
+  async function syncSheet() {
+    setSyncing(true);
+    setSynced("");
+    try {
+      const res = await fetch("/api/admin/sheet-sync", { method: "POST" });
+      const d = await res.json().catch(() => ({}));
+      setSynced(res.ok ? `Sent ${d.written} ${d.written === 1 ? "reply" : "replies"} to the Google Sheet.` : (d.error ?? "The sync didn't work."));
+    } catch {
+      setSynced("The sync didn't work. Check your connection.");
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   async function logout() {
     await fetch("/api/admin/logout", { method: "POST" });
     router.replace("/admin/login");
@@ -65,6 +91,11 @@ export default function AdminDashboard({ rows: initial, meals }: { rows: AdminRo
         <span className="eyebrow" style={{ color: "var(--gold)" }}>Only you two can see this</span>
         <div className="admin-acts">
           <a className="btn" href="/api/admin/rsvps.csv">Download CSV</a>
+          {sheet && (
+            <button className="btn ghost" type="button" disabled={syncing} onClick={syncSheet}>
+              {syncing ? "Syncing…" : "Sync to Google Sheet"}
+            </button>
+          )}
           <Link className="btn ghost" href="/">View site</Link>
           <button className="btn ghost" type="button" onClick={logout}>Log out</button>
         </div>
@@ -80,6 +111,7 @@ export default function AdminDashboard({ rows: initial, meals }: { rows: AdminRo
           <span key={m}><b>{n}</b>{m}</span>
         ))}
       </div>
+      {synced && <p className="status" role="status">{synced}</p>}
       <p className="status err" role="status">{error}</p>
       <div className="tbl">
         <table>
