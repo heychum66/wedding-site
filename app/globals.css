@@ -626,7 +626,7 @@ body{margin:0}
 
 /* ===== admin tables become one card per row on phones ===== */
 @media (max-width:760px){
-  .admin table{min-width:0;display:block}
+  .admin table,.admin .invites table{min-width:0;display:block}
   .admin thead{display:none}
   .admin tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   .admin tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-width:0;gap:10px 16px;padding:16px;border:1px solid var(--line);background:rgba(250,246,236,.03)}
