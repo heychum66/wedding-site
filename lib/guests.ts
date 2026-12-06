@@ -68,38 +68,52 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** `testFor`: test mode is on, so this goes to the couple's test inbox instead of this address. */
 export async function sendInviteEmail(to: string, guest: GuestRow, link: string, testFor?: string) {
-  const { names } = site;
+  // Same card, same words, same order as the invitation page at /invite.
+  const { names, invitation: inv } = site;
   const couple = `${names.first} & ${names.second}`;
-  const dateLong = new Date(`${site.date}T12:00:00`).toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  const where = `${site.ceremony.name}, then ${site.reception.name} · ${site.ceremony.city}, ${site.ceremony.region}`;
+  const dear = guest.first_name || guest.name;
+  const seats = guest.party_size === 1 ? "We've saved a seat for you." : `We've saved ${guest.party_size} seats for your party.`;
+  const reply = `Kindly reply ${site.rsvpDeadlineLabel.replace(/^By/, "by")}`;
   const text = [
-    `Dear ${guest.name},`,
+    `Dear ${dear},`,
     "",
-    `${couple} request the pleasure of your company at their wedding.`,
+    couple,
+    inv.request,
     "",
-    dateLong,
-    where,
-    "Formal attire",
+    inv.date,
+    inv.time,
+    inv.place,
+    inv.city,
     "",
-    `Kindly reply ${site.rsvpDeadlineLabel.replace(/^By/, "by")}:`,
+    inv.reception,
+    "Formal attire · Adults only",
+    "",
+    seats,
+    `${reply}:`,
     link,
   ].join("\n");
-  const html = `<!doctype html><html><body style="margin:0;background:#FAF6EC;font-family:Georgia,serif;color:#13264F">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
-<table role="presentation" width="100%" style="max-width:520px;border:1px solid #9A7628;background:#fff" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:44px 28px">
-<p style="margin:0 0 18px;font:12px/1.4 Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;color:#9A7628">Dear ${esc(guest.name)}</p>
-<h1 style="margin:0;font-weight:400;font-size:40px;line-height:1.1">${esc(names.first)} <i style="color:#9A7628">&amp;</i> ${esc(names.second)}</h1>
-<p style="margin:18px 0 26px;font-style:italic;font-size:18px;color:#5A6278">request the pleasure of your company at their wedding</p>
-<p style="margin:0;font-size:20px">${esc(dateLong)}</p>
-<p style="margin:6px 0 0;font-size:16px;color:#5A6278">${esc(where)} · Formal attire</p>
-<p style="margin:32px 0 0"><a href="${esc(link)}" style="display:inline-block;background:#14274A;color:#FFFFFF;text-decoration:none;padding:14px 30px;font:bold 12px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase">RSVP</a></p>
-<p style="margin:18px 0 0;font:13px/1.5 Arial,sans-serif;color:#5A6278">Kindly reply ${esc(site.rsvpDeadlineLabel.replace(/^By/, "by"))}.</p>
-</td></tr></table></td></tr></table></body></html>`;
+  const serif = "'Playfair Display',Georgia,'Times New Roman',serif";
+  const sans = "'Hanken Grotesk','Helvetica Neue',Arial,sans-serif";
+  const caps = `font-family:${sans};font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#E3C77A`;
+  const html = `<!doctype html><html><head><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Hanken+Grotesk:wght@500&display=swap" rel="stylesheet"></head>
+<body style="margin:0;background:#0B1A33;color:#FAF6EC">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="background:#0B1A33"><tr><td align="center" style="padding:36px 14px">
+<p style="margin:0 0 22px;font-family:${serif};font-style:italic;font-size:22px;color:#E3C77A">Dear ${esc(dear)},</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="max-width:520px;background:#0B1A33;border:1px solid #C9A54C"><tr><td style="padding:8px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid rgba(201,165,76,.45)"><tr><td align="center" style="padding:46px 26px 42px">
+<h1 style="margin:0;font-family:${serif};font-weight:400;font-size:52px;line-height:1.05;color:#E3C77A">${esc(names.first)}<br><i style="font-size:30px">&amp;</i><br>${esc(names.second)}</h1>
+<div style="width:70px;height:1px;background:#C9A54C;margin:26px auto"></div>
+<p style="margin:0 auto;max-width:330px;font-family:${serif};font-style:italic;font-size:19px;line-height:1.45;color:#FAF6EC">${esc(inv.request)}</p>
+<p style="margin:24px 0 0;font-family:${serif};font-size:21px;line-height:1.4;color:#FAF6EC">${esc(inv.date)}<br>${esc(inv.time)}</p>
+<p style="margin:20px 0 0;line-height:2;${caps}">${esc(inv.place)}<br>${esc(inv.city)}</p>
+<p style="margin:20px 0 0;font-family:${serif};font-style:italic;font-size:18px;color:#FAF6EC">${esc(inv.reception)}</p>
+<p style="margin:24px 0 0;${caps};font-size:11px;color:#C9A54C">Formal attire &middot; Adults only</p>
+</td></tr></table></td></tr></table>
+<p style="margin:28px 0 0;font-family:${sans};font-size:15px;color:rgba(250,246,236,.8)">${esc(seats)}</p>
+<p style="margin:18px 0 0"><a href="${esc(link)}" style="display:inline-block;background:#D9BC74;color:#0B1A33;text-decoration:none;padding:15px 34px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:3px;text-transform:uppercase">RSVP</a></p>
+<p style="margin:16px 0 0;${caps};font-size:11px;color:rgba(250,246,236,.7)">${esc(reply)}</p>
+</td></tr></table></body></html>`;
 
   const user = process.env.GMAIL_USER!;
   const mail = nodemailer.createTransport({
