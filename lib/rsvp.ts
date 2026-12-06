@@ -23,6 +23,7 @@ export const rsvpSchema = z
     attending: z.boolean(),
     party_size: z.coerce.number().int().min(1).max(site.maxPartySize).default(1),
     meal: z.string().trim().max(60).optional().nullable(),
+    allergies: trimmed(300),
     song: trimmed(140),
     note: trimmed(600),
     /** Only asked on invites that include a plus-one. */
@@ -41,6 +42,7 @@ export const rsvpSchema = z
     ...r,
     party_size: r.attending ? r.party_size : 1,
     meal: r.attending ? r.meal || null : null,
+    allergies: r.attending ? r.allergies : null,
     plus_one_name: r.attending && r.party_size > 1 ? r.plus_one_name : null,
   }))
   .refine((r) => !r.attending || (r.meal && site.meals.includes(r.meal)), {
@@ -57,6 +59,7 @@ export function publicReply(r: RsvpRow) {
     attending: r.attending,
     party_size: r.party_size,
     meal: r.meal,
+    allergies: r.allergies,
     song: r.song,
     note: r.note,
     plus_one_name: r.plus_one_name,

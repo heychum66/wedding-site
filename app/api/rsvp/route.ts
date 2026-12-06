@@ -83,13 +83,13 @@ async function parse(req: Request) {
 async function saveForGuest(guest: GuestRow, r: RsvpInput) {
   const token = randomBytes(24).toString("base64url");
   const [row] = await db()<(RsvpRow & { edit_token: string })[]>`
-    insert into rsvps (edit_token, guest_id, name, attending, party_size, meal, song, note, plus_one_name,
+    insert into rsvps (edit_token, guest_id, name, attending, party_size, meal, allergies, song, note, plus_one_name,
                        phone, address_street, address_city, address_state, address_zip)
-    values (${token}, ${guest.id}, ${r.name}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.song}, ${r.note},
+    values (${token}, ${guest.id}, ${r.name}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.allergies}, ${r.song}, ${r.note},
             ${r.plus_one_name}, ${r.phone}, ${r.address_street}, ${r.address_city}, ${r.address_state}, ${r.address_zip})
     on conflict (guest_id) do update set
       name = excluded.name, attending = excluded.attending, party_size = excluded.party_size,
-      meal = excluded.meal, song = excluded.song, note = excluded.note, plus_one_name = excluded.plus_one_name,
+      meal = excluded.meal, allergies = excluded.allergies, song = excluded.song, note = excluded.note, plus_one_name = excluded.plus_one_name,
       phone = excluded.phone,
       address_street = excluded.address_street, address_city = excluded.address_city,
       address_state = excluded.address_state, address_zip = excluded.address_zip,
@@ -133,9 +133,9 @@ export async function POST(req: Request) {
   const token = randomBytes(24).toString("base64url");
   const row = await saveAndLog("New reply", data, null, async () => {
     const [row] = await db()<RsvpRow[]>`
-      insert into rsvps (edit_token, name, attending, party_size, meal, song, note,
+      insert into rsvps (edit_token, name, attending, party_size, meal, allergies, song, note,
                          phone, address_street, address_city, address_state, address_zip)
-      values (${token}, ${r.name}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.song}, ${r.note},
+      values (${token}, ${r.name}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.allergies}, ${r.song}, ${r.note},
               ${r.phone}, ${r.address_street}, ${r.address_city}, ${r.address_state}, ${r.address_zip})
       returning *`;
     return row;
@@ -160,7 +160,7 @@ export async function PUT(req: Request) {
     const [row] = await db()<RsvpRow[]>`
       update rsvps set
         name = ${r.name}, attending = ${r.attending}, party_size = ${r.party_size}, meal = ${r.meal},
-        song = ${r.song}, note = ${r.note}, phone = ${r.phone},
+        allergies = ${r.allergies}, song = ${r.song}, note = ${r.note}, phone = ${r.phone},
         address_street = ${r.address_street}, address_city = ${r.address_city},
         address_state = ${r.address_state}, address_zip = ${r.address_zip},
         updated_at = now()

@@ -21,7 +21,8 @@ export default function AdminTabs({ panels, testMode }: { panels: Panel[]; testM
   const open = panels.some((p) => p.id === hash) ? hash : panels[0].id;
 
   function show(id: string) {
-    location.hash = id; // back/forward steps through tabs too
+    history.pushState(null, "", `#${id}`); // back/forward steps through tabs too
+    dispatchEvent(new HashChangeEvent("hashchange"));
     scrollTo({ top: 0 });
   }
 

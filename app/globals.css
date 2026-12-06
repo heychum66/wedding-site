@@ -406,6 +406,7 @@ body{margin:0}
 .admin-bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
 .admin-acts{display:flex;flex-wrap:wrap;gap:10px}
 .admin .meals{display:flex;flex-wrap:wrap;gap:8px 28px;margin:-6px 0 26px;color:var(--ink-soft)}
+.admin .allergy,.admin .allergy-count{color:#E3C77A}
 .admin .meals b{font:400 1.4rem var(--display);color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums lining-nums}
 .admin table{min-width:1100px}
 .admin td small{display:block;color:var(--ink-soft)}

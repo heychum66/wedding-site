@@ -8,6 +8,7 @@ export type AdminRow = {
   attending: boolean;
   party_size: number;
   meal: string | null;
+  allergies: string | null;
   song: string | null;
   note: string | null;
   plus_one_name: string | null;
@@ -99,6 +100,7 @@ export default function AdminDashboard({
         {[...mealCounts].map(([m, n]) => (
           <span key={m}><b>{n}</b>{m}</span>
         ))}
+        <span className="allergy-count"><b>{yes.filter((r) => r.allergies).length}</b>With allergies</span>
       </div>
       {synced && <p className="status" role="status">{synced}</p>}
       <p className="status err" role="status">{error}</p>
@@ -110,6 +112,7 @@ export default function AdminDashboard({
               <th>Reply</th>
               <th>Party</th>
               <th>Dinner</th>
+              <th>Allergies</th>
               <th>Phone</th>
               <th>Address</th>
               <th>Song</th>
@@ -124,7 +127,7 @@ export default function AdminDashboard({
           </thead>
           <tbody>
             {!sorted.length && (
-              <tr><td colSpan={10} style={{ opacity: 0.7 }}>No replies yet. Share the link and they&apos;ll show up here.</td></tr>
+              <tr><td colSpan={11} style={{ opacity: 0.7 }}>No replies yet. Share the link and they&apos;ll show up here.</td></tr>
             )}
             {sorted.map((r) => (
               <tr key={r.id}>
@@ -132,6 +135,7 @@ export default function AdminDashboard({
                 <td><span className={"pill " + (r.attending ? "y" : "n")}>{r.attending ? "Yes" : "No"}</span></td>
                 <td>{r.attending ? r.party_size : "–"}{r.attending && r.plus_one_name && <small>+ {r.plus_one_name}</small>}</td>
                 <td>{dash(r.meal)}</td>
+                <td>{r.attending && r.allergies ? <b className="allergy">{r.allergies}</b> : "–"}</td>
                 <td>{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : "–"}</td>
                 <td>
                   {r.address_street || r.address_city ? (
