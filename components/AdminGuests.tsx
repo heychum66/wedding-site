@@ -223,11 +223,12 @@ export default function AdminGuests({
           {rows.length > 0 &&<a className="btn ghost" href="/api/admin/guests.csv">Download with links</a>}
         </div>
       </div>
-      <p className="hint">
+      <details className="hint">
+        <summary>How to import a spreadsheet</summary>
         One row per guest: <b>First name</b>, <b>Last name</b>, <b>Phone</b>, <b>Email</b>, <b>Extra guests</b> (0 for just them, 1 for a plus-one, 2 or 3 for a family),{" "}
         <b>Bringing plus-one</b> (yes/no, or leave blank and their RSVP fills it in), <b>Side</b> (Evan, Remy or Both). Only the
         name is required. Importing again updates matching names instead of adding duplicates.
-      </p>
+      </details>
       <p className={"status" + (status.err ? " err" : "")} role="status">{status.text}</p>
 
       {editing && (
@@ -352,10 +353,10 @@ export default function AdminGuests({
             )}
             {shown.map((g) => (
               <tr key={g.id}>
-                <td><b>{g.name}</b>{g.email && <small>{g.email}</small>}</td>
-                <td>{g.side || "–"}</td>
-                <td>{g.phone || "–"}</td>
-                <td>
+                <td className="c-name"><b>{g.name}</b>{g.email && <small>{g.email}</small>}</td>
+                <td data-label="Side">{g.side || "–"}</td>
+                <td data-label="Phone">{g.phone || "–"}</td>
+                <td data-label="Can bring">
                   {g.party_size <= 1 ? (
                     "–"
                   ) : g.party_size > 2 ? (
@@ -369,15 +370,15 @@ export default function AdminGuests({
                   )}
                   {g.plus_one_name && <small>{g.plus_one_name}</small>}
                 </td>
-                <td>
+                <td data-label="Reply">
                   {g.attending == null ? (
                     <span className="pill w">Waiting</span>
                   ) : (
                     <span className={"pill " + (g.attending ? "y" : "n")}>{g.attending ? `Yes · ${g.replied_party}` : "No"}</span>
                   )}
                 </td>
-                <td style={{ whiteSpace: "nowrap" }}>{g.texted_at ? when(g.texted_at) : "–"}</td>
-                <td>
+                <td data-label="Texted" style={{ whiteSpace: "nowrap" }}>{g.texted_at ? when(g.texted_at) : "–"}</td>
+                <td className="c-acts">
                   <span className="acts">
                     {test.on && !test.phone ? (
                       <button className="del go" type="button" disabled title="Add your phone in the test mode box at the top">

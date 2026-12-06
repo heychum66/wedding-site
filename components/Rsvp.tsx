@@ -430,8 +430,8 @@ function EmailMe({ invite }: { invite: string }) {
   return (
     <form className="email-me" onSubmit={send} noValidate>
       <div className="f">
-        <label htmlFor="r-email">Want this invitation by email too?</label>
-        <input id="r-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} />
+        <label htmlFor="r-invite-email">Want this invitation by email too?</label>
+        <input id="r-invite-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} />
       </div>
       <button className="btn ghost" type="submit" disabled={busy}>Email it to me</button>
       <div className={"status" + (status.err ? " err" : "")} role="status">{status.text}</div>

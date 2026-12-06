@@ -47,6 +47,7 @@ nav ul a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--gold)}
   nav ul{order:3;width:100%;gap:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;font-size:.7rem;letter-spacing:.1em;justify-content:space-between}
   nav ul::-webkit-scrollbar{display:none}
   nav ul a{padding-block:10px 9px;white-space:nowrap}
+  @media (max-width:350px){nav ul{gap:8px;font-size:.62rem;letter-spacing:.06em}}
 }
 
 /* hero */
@@ -622,3 +623,20 @@ body{margin:0}
 .done-list li:last-child{border-bottom:1px solid var(--line)}
 .done-list b{display:block;font:500 .72rem var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
 .done-list small{display:block;color:var(--ink-soft);font-size:.9rem}
+
+/* ===== admin tables become one card per row on phones ===== */
+@media (max-width:760px){
+  .admin table{min-width:0;display:block}
+  .admin thead{display:none}
+  .admin tbody{display:grid;gap:12px}
+  .admin tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:16px;border:1px solid var(--line);background:rgba(250,246,236,.03)}
+  .admin tbody td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+  .admin tbody td[colspan]{grid-column:1/-1}
+  .admin td.c-name{grid-column:1/-1;font-size:1.05rem}
+  .admin td[data-label]::before{content:attr(data-label);display:block;margin-bottom:3px;font:500 .64rem var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
+  .admin td.c-acts{grid-column:1/-1;padding-top:6px}
+  .admin td.c-acts .acts{gap:8px}
+  .admin td.c-acts .del{padding:10px 12px}
+}
+.admin details.hint summary{cursor:pointer;color:var(--gold);font-size:.9rem;list-style-position:inside}
+.admin details.hint[open] summary{margin-bottom:8px}
