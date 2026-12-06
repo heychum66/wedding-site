@@ -39,6 +39,7 @@ export const isDuplicateName = (err: unknown) => (err as { code?: string })?.cod
 /** What a guest's own invite page gets back about their invitation. */
 export const publicGuest = (g: GuestRow) => ({
   name: g.name,
+  first_name: g.first_name,
   party_size: g.party_size,
   phone: g.phone,
   plus_one_allowed: g.plus_one_allowed,
@@ -53,7 +54,7 @@ export function siteUrl(req?: Request) {
   return "http://localhost:3000";
 }
 
-export const inviteUrl = (base: string, token: string) => `${base}/rsvp?i=${token}`;
+export const inviteUrl = (base: string, token: string) => `${base}/invite?i=${token}`;
 
 /**
  * Email goes out from your own Gmail, using a Google "app password" (not your normal password).

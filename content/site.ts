@@ -9,18 +9,18 @@ export const site = {
   /** The wedding day, as a calendar date in the ceremony timezone. */
   date: "2027-09-18",
   timezone: "America/New_York",
-  /** What the countdown counts to. Ceremony time is TBD, so this is 5pm Eastern for now. */
-  ceremonyStart: "2027-09-18T17:00:00-04:00",
+  /** What the countdown counts to: the Mass, 2pm Eastern. */
+  ceremonyStart: "2027-09-18T14:00:00-04:00",
   /** Used for the Google / Outlook / Apple calendar entries. Tentative. */
   event: {
     title: "Evan & Remy's Wedding",
-    start: "2027-09-18T16:30:00-04:00",
+    start: "2027-09-18T14:00:00-04:00",
     end: "2027-09-19T00:00:00-04:00",
     description:
       "Mass at St. Stanislaus Kostka Church (57 21st Street, Pittsburgh), then the reception at Edgewood Country Club (100 Churchill Road). Formal attire. Times are tentative; check the wedding site for updates.",
   },
 
-  /** First stop: the Mass. Times are TBD until the parish confirms. */
+  /** First stop: the Mass. */
   ceremony: {
     label: "The Mass",
     name: "St. Stanislaus Kostka Church",
@@ -29,7 +29,7 @@ export const site = {
     region: "PA",
     zip: "15222",
     area: "In the Strip District",
-    time: "TBD",
+    time: "2:00 PM",
     parking: "Street parking and pay lots around 21st & Smallman Streets. Spots fill up on Saturdays, so give yourself a few extra minutes.",
   },
   /** Then: cocktails, dinner and dancing. */
@@ -48,6 +48,16 @@ export const site = {
       { t: "TBD", what: "Dinner & dancing", note: "A seated dinner, then an open dance floor." },
       { t: "Late", what: "Last call", note: "We'll be on the dance floor." },
     ],
+  },
+  /** The wording on the invitation card at /invite, line by line. */
+  invitation: {
+    request: "request the honour of your presence at the celebration of their marriage",
+    date: "Saturday, the eighteenth of September",
+    year: "two thousand twenty-seven",
+    time: "at two o'clock in the afternoon",
+    place: "St. Stanislaus Kostka Church",
+    city: "Pittsburgh, Pennsylvania",
+    reception: "Reception to follow at Edgewood Country Club",
   },
   /** Getting from the church to the club. */
   between: "About 20 minutes by car, east on the Parkway (I-376).",
