@@ -67,9 +67,21 @@ alter table rsvps add column if not exists guest_id uuid references guests (id) 
 create unique index if not exists rsvps_guest_id_key on rsvps (guest_id);
 alter table rsvps add column if not exists plus_one_name text;
 
+-- One row of site settings, changed from /admin. Test mode is on until Evan & Remy switch it off:
+-- invite texts and emails go to test_phone / test_email instead of the guest.
+create table if not exists app_settings (
+  id         int primary key default 1 check (id = 1),
+  test_mode  boolean not null default true,
+  test_phone text,
+  test_email text,
+  updated_at timestamptz not null default now()
+);
+insert into app_settings (id) values (1) on conflict (id) do nothing;
+
 -- Supabase exposes the public schema through its REST API using the anon key.
 -- Turning on row level security with no policies means that API can read nothing here.
 -- The site itself connects as the database owner over DATABASE_URL, which bypasses RLS.
 alter table rsvps enable row level security;
 alter table rsvp_attempts enable row level security;
 alter table guests enable row level security;
+alter table app_settings enable row level security;

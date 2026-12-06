@@ -328,7 +328,11 @@ function EmailMe({ invite }: { invite: string }) {
         body: JSON.stringify({ invite, email: email.trim() }),
       });
       const d = await res.json().catch(() => ({}));
-      setStatus(res.ok ? { text: `Sent to ${email.trim()}. Check your inbox.`, err: false } : { text: d.error ?? "That didn't go through. Try again.", err: true });
+      setStatus(
+        res.ok
+          ? { text: d.test ? `Test mode: sent to ${d.sentTo} instead of ${email.trim()}.` : `Sent to ${email.trim()}. Check your inbox.`, err: false }
+          : { text: d.error ?? "That didn't go through. Try again.", err: true },
+      );
     } catch {
       setStatus({ text: "That didn't go through. Check your connection and try again.", err: true });
     } finally {

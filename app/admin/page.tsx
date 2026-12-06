@@ -8,6 +8,8 @@ import { db, type GuestRow, type RsvpRow } from "@/lib/db";
 import { sheetEnabled } from "@/lib/sheet";
 import AdminDashboard, { type AdminRow } from "@/components/AdminDashboard";
 import AdminGuests, { type GuestListRow } from "@/components/AdminGuests";
+import AdminTestMode from "@/components/AdminTestMode";
+import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Guest list · Evan & Remy", robots: { index: false, follow: false } };
 
@@ -15,12 +17,13 @@ async function GuestList() {
   // proxy.ts already guards /admin; checking again keeps the page safe on its own.
   if (!(await verifyAdminToken((await cookies()).get(ADMIN_COOKIE)?.value))) redirect("/admin/login");
   const sql = db();
-  const [rows, guests] = await Promise.all([
+  const [rows, guests, settings] = await Promise.all([
     sql<RsvpRow[]>`select * from rsvps order by updated_at desc`,
     sql<(GuestRow & { attending: boolean | null; replied_party: number | null; plus_one_name: string | null })[]>`
       select g.*, r.attending, r.party_size as replied_party, r.plus_one_name
       from guests g left join rsvps r on r.guest_id = g.id
       order by g.name`,
+    getSettings(),
   ]);
   const data: AdminRow[] = rows.map((r) => ({
     ...r,
@@ -46,8 +49,14 @@ async function GuestList() {
   }));
   return (
     <>
+      <AdminTestMode settings={settings} />
       <AdminDashboard rows={data} meals={site.meals} sheet={sheetEnabled()} />
-      <AdminGuests guests={invites} inviteText={site.inviteText} couple={site.names} />
+      <AdminGuests
+        guests={invites}
+        inviteText={site.inviteText}
+        couple={site.names}
+        test={{ on: settings.test_mode, phone: settings.test_phone }}
+      />
     </>
   );
 }

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { emailEnabled, guestByToken, inviteUrl, sendInviteEmail, siteUrl } from "@/lib/guests";
 import { clientIp, rateLimited } from "@/lib/rsvp";
+import { getSettings } from "@/lib/settings";
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -29,12 +30,18 @@ export async function POST(req: Request) {
   }
   if (await rateLimited(clientIp(req))) return json({ error: "Too many tries. Give it a few minutes." }, 429);
 
+  // Test mode: the email goes to the couple's test inbox, and the guest's record is left alone.
+  const settings = await getSettings();
+  const test = settings.test_mode;
+  if (test && !settings.test_email) return json({ error: "Test mode is on, but no test email is set at /admin." }, 503);
+  const to = test ? settings.test_email! : parsed.data.email;
   try {
-    await sendInviteEmail(parsed.data.email, guest, inviteUrl(siteUrl(req), guest.invite_token));
+    await sendInviteEmail(to, guest, inviteUrl(siteUrl(req), guest.invite_token), test ? parsed.data.email : undefined);
   } catch (err) {
     console.error("invite email failed", err);
     return json({ error: "We couldn't send that just now. Try again in a bit." }, 502);
   }
+  if (test) return json({ ok: true, test: true, sentTo: to });
   await db()`update guests set email = ${parsed.data.email}, emailed_at = now() where id = ${guest.id}`;
   return json({ ok: true });
 }
