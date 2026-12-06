@@ -4,8 +4,8 @@ import { site } from "@/content/site";
 import { dateLong } from "@/lib/dates";
 import { LiveOpenButton } from "@/components/LivePanel";
 import MapLinks from "@/components/MapLinks";
-import NextTab from "@/components/NextTab";
 import SeatFinder from "@/components/SeatFinder";
+import { READY as SEATING_READY } from "@/content/seating";
 import SectionHead from "@/components/SectionHead";
 import Spray from "@/components/Spray";
 
@@ -61,14 +61,15 @@ export default function TheDay() {
         </div>
       </section>
 
+      {/* Shown once the seating chart is filled in (content/seating.ts → READY). */}
+      {SEATING_READY && (
       <section className="s" id="seat" style={{ background: "var(--paper)", borderBlock: "1px solid var(--line)" }}>
         <div className="wrap">
           <SectionHead eyebrow="For the reception">Find your seat</SectionHead>
           <SeatFinder />
         </div>
       </section>
-
-      <NextTab href="/attire" label="What to wear" />
+      )}
     </>
   );
 }

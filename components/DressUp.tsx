@@ -28,6 +28,8 @@ const dressedMarkup = (s: string) => s.replace(/ off"/g, '"');
 /** Formal attire guide: two figures dress piece by piece when the section scrolls in. */
 export default function DressUp() {
   const [on, setOn] = useState(allOn);
+  // Phones show one outfit at a time; wider screens show both side by side.
+  const [shown, setShown] = useState<Who>("him");
   const figs = { him: useRef<SVGSVGElement>(null), her: useRef<SVGSVGElement>(null) };
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const prev = useRef(on);
@@ -129,7 +131,14 @@ export default function DressUp() {
         <span>One rule</span>
         Please do not wear white&hellip; or else.
       </p>
-      <div className="dress">
+      <div className="dress-switch" role="tablist" aria-label="Outfit">
+        {WHO.map((w) => (
+          <button key={w} type="button" role="tab" aria-selected={shown === w} onClick={() => setShown(w)}>
+            {w === "him" ? "For him" : "For her"}
+          </button>
+        ))}
+      </div>
+      <div className={`dress show-${shown}`}>
         {card("him", HIM_SVG, "A figure being dressed in a suit and tie", "For him", "Suit and tie")}
         {card("her", HER_SVG, "A figure being dressed in a below-the-knee dress", "For her", "Below-the-knee dress")}
       </div>

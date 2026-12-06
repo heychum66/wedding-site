@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
-import NextTab from "@/components/NextTab";
 import SectionHead from "@/components/SectionHead";
 
 export const metadata: Metadata = { title: "Registry · Evan & Remy" };
@@ -33,7 +32,6 @@ export default function Registry() {
           )}
         </div>
       </section>
-      <NextTab href="/faq" label="Questions" />
     </>
   );
 }

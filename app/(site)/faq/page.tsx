@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { faq } from "@/content/site";
-import NextTab from "@/components/NextTab";
 import SectionHead from "@/components/SectionHead";
 
 export const metadata: Metadata = { title: "FAQ · Evan & Remy" };
@@ -34,7 +33,6 @@ export default function Faq() {
           </div>
         </div>
       </section>
-      <NextTab href="/rsvp" label="Kindly reply" />
     </>
   );
 }
