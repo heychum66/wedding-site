@@ -31,7 +31,6 @@ export default function Invite() {
       <section className="inv-top">
         <InviteGreeting />
         <div className="inv-card">
-          <div className="mono" aria-hidden="true">E<span>&amp;</span>R</div>
           <h1 className="inv-names">
             {names.first}
             <span className="amp">&amp;</span>

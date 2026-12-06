@@ -538,8 +538,6 @@ body{margin:0}
 .inv-dear.on{opacity:1}
 .inv-card{width:min(540px,100%);padding:clamp(48px,9vw,68px) clamp(24px,6vw,52px);background:#0B1A33;border:1px solid #C9A54C;outline:1px solid rgba(201,165,76,.35);outline-offset:-9px;box-shadow:0 40px 80px -40px rgba(0,0,0,.7);text-align:center}
 .inv-card p{text-wrap:balance}
-.inv-card .mono{margin:0 auto 26px;width:56px;height:56px;border-color:#C9A54C;color:#E3C77A}
-.inv-card .mono span{color:#E3C77A}
 .inv-names{margin:0;display:grid;justify-items:center;font:400 clamp(3.2rem,13vw,4.4rem)/1 var(--display);color:#E3C77A}
 .inv-names .amp{font:italic 400 .46em/1.25 var(--display);color:#E3C77A}
 .inv-rule{width:60px;height:1px;margin:24px auto 0;background:#C9A54C}
