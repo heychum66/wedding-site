@@ -63,6 +63,21 @@ At `/admin`, under **Invitations**:
 
 Gmail allows about 500 emails a day. To turn it off, delete the app password in your Google account.
 
+## Google Sheet backup of every RSVP
+
+Every RSVP (new, changed, or deleted at `/admin`) is also copied to a Google Sheet, through a small
+Apps Script web app (`scripts/google-sheet.gs`). The sheet has two tabs: **Replies** (one current row
+per reply) and **Log** (every submission, in order). If the database ever fails to save a reply, it
+still goes to the sheet, marked "NOT SAVED ON SITE", so nothing is lost.
+
+Setup: paste `scripts/google-sheet.gs` into the sheet's Extensions → Apps Script, set `TOKEN`, then
+Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone). In Vercel set
+`SHEET_WEBHOOK_URL` (the web app URL) and `SHEET_WEBHOOK_TOKEN` (the same token), and redeploy.
+**Sync to Google Sheet** at `/admin` copies every existing reply over.
+
+A daily Vercel cron (`vercel.json` → `/api/keepalive`) runs a tiny query so Supabase's free plan
+doesn't pause the database after a quiet week.
+
 ## Custom domain
 
 Vercel → your project → **Settings → Domains → Add**, type the domain, and follow the DNS instructions it shows (an `A` record for the apex domain, a `CNAME` for `www`). HTTPS is automatic. Then set `NEXT_PUBLIC_SITE_URL` to the new domain and redeploy so link previews use it.
