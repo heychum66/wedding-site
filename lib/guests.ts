@@ -92,7 +92,8 @@ export async function sendInviteEmail(to: string, guest: GuestRow, link: string,
     `${reply}:`,
     link,
   ].join("\n");
-  const serif = "'Playfair Display',Georgia,'Times New Roman',serif";
+  // Times before Georgia: Georgia's numbers dip below the line, and the invite uses straight ones.
+  const serif = "'Playfair Display','Times New Roman',Times,serif;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1";
   const sans = "'Hanken Grotesk','Helvetica Neue',Arial,sans-serif";
   const caps = `font-family:${sans};font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#E3C77A`;
   const html = `<!doctype html><html><head><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
