@@ -144,9 +144,17 @@ type Confirmed = Pick<RsvpRow, "name" | "attending" | "party_size" | "meal" | "a
  * "We got your RSVP": what they told us, in the invitation's colors. Sent after every save, so
  * a changed reply gets a fresh copy. `link` is where they can change it (their invite link).
  */
-export async function sendConfirmationEmail(to: string, r: Confirmed, link: string, changed: boolean, testFor?: string) {
+export async function sendConfirmationEmail(
+  to: string,
+  r: Confirmed,
+  link: string,
+  changed: boolean,
+  opts: { firstName?: string | null; testFor?: string } = {},
+) {
+  const testFor = opts.testFor;
   const { names, invitation: inv, reception } = site;
-  const first = r.name.split(/\s+/)[0];
+  // The guest list knows the real first name ("Uncle Jimmy"); otherwise the first word they typed.
+  const first = opts.firstName || r.name.split(/\s+/)[0];
   const ps = people({ ...r, party: r.party ?? [] });
   const lines: [string, string][] = r.attending
     ? ps.map((p) => [p.label, [p.meal, p.allergies && `Allergies: ${p.allergies}`].filter(Boolean).join(" · ")])
