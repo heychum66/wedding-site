@@ -117,9 +117,12 @@ export const faq: Faq[] = [
   },
   {
     q: "Can I bring a plus-one?",
-    a: "Your invitation will list everyone we've saved a seat for. If you're unsure, just ask us.",
+    a: "Your invitation shows how many seats we've saved for you. If you're unsure, just ask us.",
   },
-  { q: "Are kids welcome?", a: "Details coming soon. Check your invitation." },
+  {
+    q: "Are kids welcome?",
+    a: "We love your little ones, but this is an adults-only celebration. Please reply only for the people we've saved seats for on your invitation.",
+  },
   {
     q: "Is there a registry?",
     a: site.registries.length

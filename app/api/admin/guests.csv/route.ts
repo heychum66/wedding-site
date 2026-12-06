@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   const base = siteUrl(req);
   const lines = [
     [
-      "First name", "Last name", "Phone", "Email", "Plus-one allowed", "Bringing plus-one", "Plus-one name", "Side",
+      "First name", "Last name", "Phone", "Email", "Extra guests", "Bringing plus-one", "Guests with them", "Side",
       "Seats", "Invite link", "Reply", "Coming", "Texted",
     ],
     ...rows.map((g) => [
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
       g.last_name,
       g.phone,
       g.email,
-      yn(g.plus_one_allowed),
+      g.party_size - 1,
       yn(g.plus_one),
       g.plus_one_name,
       g.side,

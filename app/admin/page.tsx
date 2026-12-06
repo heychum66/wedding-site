@@ -61,6 +61,7 @@ async function GuestList() {
               guests={invites}
               inviteText={site.inviteText}
               couple={site.names}
+              maxExtra={site.maxPartySize - 1}
               test={{ on: settings.test_mode, phone: settings.test_phone }}
             />
           ),

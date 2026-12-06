@@ -189,7 +189,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       <span className="eyebrow">Your invitation</span>
       <h3>Dear {guest.name}</h3>
       <p>
-        {guest.party_size === 1 ? "We've saved a seat for you." : `We've saved ${guest.party_size} seats for your party.`}
+        {guest.party_size === 1 ? "We've saved a seat for you." : `We've saved ${guest.party_size} seats for your party.`} It&apos;s an adults-only celebration.
       </p>
     </div>
   );
@@ -236,6 +236,12 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
         <label htmlFor="r-name">Your name</label>
         <input id="r-name" ref={nameRef} autoComplete="name" placeholder="First and last" required value={f.name} onChange={set("name")} maxLength={200} />
       </div>
+      {guest && !greet && (
+        <p className="seat-note">
+          {guest.party_size === 1 ? "We've saved a seat for you." : `We've saved ${guest.party_size} seats for your party.`}{" "}
+          It&apos;s an adults-only celebration.
+        </p>
+      )}
       <fieldset className="f">
         <legend>Will you be there?</legend>
         <div className="choice">
@@ -256,10 +262,10 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
           </div>
         ) : solo ? null : (
           <div className="f">
-            <label htmlFor="r-count">Number in your party</label>
+            <label htmlFor="r-count">{guest ? "How many of you are coming?" : "Number in your party"}</label>
             <select id="r-count" value={f.party} onChange={set("party")}>
               {Array.from({ length: seats }, (_, i) => (
-                <option key={i}>{i + 1}</option>
+                <option key={i} value={i + 1}>{guest ? (i ? `${i + 1} of us` : "Just me") : i + 1}</option>
               ))}
             </select>
           </div>

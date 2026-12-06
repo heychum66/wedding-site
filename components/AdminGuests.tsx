@@ -23,7 +23,7 @@ export type GuestListRow = {
 
 /** A blank spreadsheet with the columns the import understands. */
 const TEMPLATE = "data:text/csv;charset=utf-8," + encodeURIComponent(
-  "First name,Last name,Phone,Email,Plus-one allowed,Bringing plus-one,Side\r\n",
+  "First name,Last name,Phone,Email,Extra guests,Bringing plus-one,Side\r\n",
 );
 
 type Draft = {
@@ -31,11 +31,11 @@ type Draft = {
   last_name: string;
   phone: string;
   email: string;
-  plus_one_allowed: boolean;
+  extra: number;
   plus_one: boolean | null;
   side: string;
 };
-const blankDraft: Draft = { first_name: "", last_name: "", phone: "", email: "", plus_one_allowed: false, plus_one: null, side: "" };
+const blankDraft: Draft = { first_name: "", last_name: "", phone: "", email: "", extra: 0, plus_one: null, side: "" };
 
 type Filter = "all" | "unsent" | "waiting" | "replied";
 
@@ -57,12 +57,15 @@ export default function AdminGuests({
   inviteText,
   couple,
   test,
+  maxExtra,
 }: {
   guests: GuestListRow[];
   inviteText: string;
   couple: { first: string; second: string };
   /** Test mode: invite texts go to this number instead of the guest's (null means none set yet). */
   test: { on: boolean; phone: string | null };
+  /** Most people one guest may bring along. */
+  maxExtra: number;
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -133,7 +136,7 @@ export default function AdminGuests({
             last_name: g.last_name ?? "",
             phone: g.phone ?? "",
             email: g.email ?? "",
-            plus_one_allowed: g.plus_one_allowed,
+            extra: Math.max(0, g.party_size - 1),
             plus_one: g.plus_one,
             side: g.side ?? "",
           }
@@ -221,7 +224,7 @@ export default function AdminGuests({
         </div>
       </div>
       <p className="hint">
-        One row per guest: <b>First name</b>, <b>Last name</b>, <b>Phone</b>, <b>Email</b>, <b>Plus-one allowed</b> (yes/no),{" "}
+        One row per guest: <b>First name</b>, <b>Last name</b>, <b>Phone</b>, <b>Email</b>, <b>Extra guests</b> (0 for just them, 1 for a plus-one, 2 or 3 for a family),{" "}
         <b>Bringing plus-one</b> (yes/no, or leave blank and their RSVP fills it in), <b>Side</b> (Evan, Remy or Both). Only the
         name is required. Importing again updates matching names instead of adding duplicates.
       </p>
@@ -247,21 +250,27 @@ export default function AdminGuests({
             <input id="g-email" type="email" maxLength={200} {...field("email")} />
           </div>
           <div className="f">
-            <label htmlFor="g-plus">Plus-one allowed</label>
+            <label htmlFor="g-plus">Can bring</label>
             <select
               id="g-plus"
-              value={draft.plus_one_allowed ? "yes" : "no"}
-              onChange={(e) => setDraft((d) => ({ ...d, plus_one_allowed: e.target.value === "yes", plus_one: e.target.value === "yes" ? d.plus_one : null }))}
+              value={draft.extra}
+              onChange={(e) => {
+                const extra = Number(e.target.value);
+                setDraft((d) => ({ ...d, extra, plus_one: extra === 1 ? d.plus_one : null }));
+              }}
             >
-              <option value="no">No</option>
-              <option value="yes">Yes</option>
+              <option value={0}>Just them</option>
+              <option value={1}>A plus-one</option>
+              {Array.from({ length: maxExtra - 1 }, (_, i) => (
+                <option key={i} value={i + 2}>{i + 2} more people</option>
+              ))}
             </select>
           </div>
           <div className="f">
             <label htmlFor="g-bring">Bringing plus-one</label>
             <select
               id="g-bring"
-              disabled={!draft.plus_one_allowed}
+              disabled={draft.extra !== 1}
               value={draft.plus_one == null ? "" : draft.plus_one ? "yes" : "no"}
               onChange={(e) => setDraft((d) => ({ ...d, plus_one: e.target.value === "" ? null : e.target.value === "yes" }))}
             >
@@ -328,7 +337,7 @@ export default function AdminGuests({
               <th>Name</th>
               <th>Side</th>
               <th>Phone</th>
-              <th>Plus-one</th>
+              <th>Can bring</th>
               <th>Reply</th>
               <th>Texted</th>
               <th><span className="sr-only">Actions</span></th>
@@ -347,8 +356,10 @@ export default function AdminGuests({
                 <td>{g.side || "–"}</td>
                 <td>{g.phone || "–"}</td>
                 <td>
-                  {!g.plus_one_allowed ? (
+                  {g.party_size <= 1 ? (
                     "–"
+                  ) : g.party_size > 2 ? (
+                    <span className="pill w">+{g.party_size - 1} allowed</span>
                   ) : g.plus_one == null ? (
                     <span className="pill w">Allowed</span>
                   ) : g.plus_one ? (
