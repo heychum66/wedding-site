@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { dinnerSummary } from "@/lib/party";
+import { people } from "@/lib/party";
 
 type Reply = {
   name: string;
@@ -210,11 +210,22 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       {greeting}
       <div className="done">
         <h3>{saved.attending ? "You're on the list" : "We'll miss you"}</h3>
-        <p style={{ margin: 0 }}>
-          {saved.attending
-            ? `${saved.plus_one_name ? `You and ${saved.plus_one_name}` : `Party of ${saved.party_size}`}. Dinner: ${dinnerSummary(saved)}. See you ${dateLabel}.`
-            : "Thanks for letting us know. We'll raise a glass for you."}
-        </p>
+        {saved.attending ? (
+          <>
+            <ul className="done-list">
+              {people(saved).map((p, i) => (
+                <li key={i}>
+                  <b>{i === 0 ? "You" : p.label}</b>
+                  {p.meal}
+                  {p.allergies && <small>Allergies: {p.allergies}</small>}
+                </li>
+              ))}
+            </ul>
+            <p style={{ margin: 0 }}>See you {dateLabel}!</p>
+          </>
+        ) : (
+          <p style={{ margin: 0 }}>Thanks for letting us know. We&apos;ll raise a glass for you.</p>
+        )}
         {saved.email && canEmail && <p className="fine" style={{ margin: 0 }}>We&apos;ve emailed a confirmation to {saved.email}.</p>}
         {!closed && (
           <button className="btn ghost" style={{ justifySelf: "start" }} type="button" onClick={() => setEditing(true)}>
