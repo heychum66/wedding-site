@@ -116,9 +116,11 @@ export function guestsFromCsv(rows: string[][], maxParty: number, couple: { firs
     bringing,
     allowed,
   };
+  // "Extra guests", "Additional guests": how many they may bring, on top of themselves.
+  const extraCol = header.findIndex((h) => /extra|additional/.test(h));
   if (col.side < 0) col.side = header.findIndex((h) => h.includes("side"));
   if (col.party < 0) {
-    col.party = header.findIndex((h, i) => i !== col.name && !plusCols.includes(i) && PARTY_HINTS.some((k) => h.includes(k)));
+    col.party = header.findIndex((h, i) => i !== col.name && i !== extraCol && !plusCols.includes(i) && PARTY_HINTS.some((k) => h.includes(k)));
   }
   if (col.name < 0 && col.first < 0) {
     return { error: 'The first row needs column names, including "First name" and "Last name" (or one called "Name").' } as const;
@@ -136,17 +138,20 @@ export function guestsFromCsv(rows: string[][], maxParty: number, couple: { firs
     }
     const n = parseInt(get(col.party), 10);
     const email = get(col.email).toLowerCase();
-    const allowed = yesNo(get(col.allowed));
+    const ex = parseInt(get(extraCol), 10);
+    const extra = Number.isFinite(ex) && ex >= 0 ? Math.min(ex, maxParty - 1) : null;
+    const allowed = extra != null ? extra > 0 : yesNo(get(col.allowed));
     guests.push({
       name,
       first_name: first || null,
       last_name: last || null,
-      // An explicit party size wins; otherwise a plus-one means two seats.
-      party_size: Number.isFinite(n) && n > 0 ? Math.min(n, maxParty) : allowed == null ? null : allowed ? 2 : 1,
+      // Extra guests win, then an explicit party size; otherwise a plus-one means two seats.
+      party_size:
+        extra != null ? 1 + extra : Number.isFinite(n) && n > 0 ? Math.min(n, maxParty) : allowed == null ? null : allowed ? 2 : 1,
       phone: get(col.phone).slice(0, 40) || null,
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email.slice(0, 200) : null,
       plus_one_allowed: allowed,
-      plus_one: yesNo(get(col.bringing)),
+      plus_one: extra != null && extra !== 1 ? null : yesNo(get(col.bringing)),
       side: normalizeSide(get(col.side), couple.first, couple.second),
     });
   });

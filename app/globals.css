@@ -547,6 +547,7 @@ body{margin:0}
 .inv-when{margin:22px 0 0;font:400 clamp(1.15rem,3.6vw,1.3rem)/1.55 var(--display);color:#EFE3C2}
 .inv-where{margin:20px 0 0;font:500 .8rem/1.9 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#E3C77A}
 .inv-reception{margin:18px 0 0;font:italic 400 clamp(1rem,3.2vw,1.12rem)/1.45 var(--display);color:#EFE3C2}
+.seat-note{margin:0;font-size:.98rem;color:var(--ink-soft)}
 .inv-attire{margin:26px 0 0;font:500 .72rem var(--body);letter-spacing:.32em;text-transform:uppercase;color:#C9A54C}
 .inv-next{display:grid;justify-items:center;gap:6px;color:var(--ink-soft);text-decoration:none;font:500 .74rem var(--body);letter-spacing:.28em;text-transform:uppercase}
 .inv-next span{font-size:1.1rem;color:var(--gold);animation:bob .9s ease-in-out infinite alternate}

@@ -18,8 +18,8 @@ export async function POST(req: Request) {
     await db()`
       insert into guests (invite_token, name, first_name, last_name, party_size, phone, email,
                           plus_one_allowed, plus_one, side)
-      values (${newInviteToken()}, ${name}, ${g.first_name}, ${g.last_name || null}, ${g.plus_one_allowed ? 2 : 1},
-              ${g.phone || null}, ${g.email || null}, ${g.plus_one_allowed}, ${g.plus_one_allowed ? g.plus_one : null},
+      values (${newInviteToken()}, ${name}, ${g.first_name}, ${g.last_name || null}, ${1 + g.extra},
+              ${g.phone || null}, ${g.email || null}, ${g.extra > 0}, ${g.extra === 1 ? g.plus_one : null},
               ${normalizeSide(g.side, site.names.first, site.names.second)})`;
   } catch (err) {
     if (isDuplicateName(err)) return Response.json({ error: `${name} is already on the list.` }, { status: 409 });

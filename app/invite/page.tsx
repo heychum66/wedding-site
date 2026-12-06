@@ -50,7 +50,7 @@ export default function Invite() {
             {inv.city}
           </p>
           <p className="inv-reception">{inv.reception}</p>
-          <p className="inv-attire">Formal attire</p>
+          <p className="inv-attire">Formal attire · Adults only</p>
         </div>
         <a className="inv-next" href="#reply">
           Kindly reply {site.rsvpDeadlineLabel.replace(/^By/, "by")}

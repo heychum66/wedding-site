@@ -28,7 +28,9 @@ export const guestInput = z.object({
     .max(200)
     .default("")
     .refine((v) => !v || EMAIL.test(v), "That email doesn't look right."),
-  plus_one_allowed: z.boolean().default(false),
+  /** How many people they may bring: 0 = just them, 1 = a plus-one, 2+ = e.g. a spouse and kid. */
+  extra: z.coerce.number().int().min(0).max(site.maxPartySize - 1).default(0),
+  /** Only meaningful with exactly one extra: whether that plus-one is coming. */
   plus_one: z.boolean().nullable().default(null),
   side: z.string().trim().max(40).default(""),
 });

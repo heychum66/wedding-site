@@ -31,15 +31,13 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/admin/guests/[
   const g = parsed.data;
   const name = [g.first_name, g.last_name].filter(Boolean).join(" ");
   try {
-    // Seats only change when the plus-one setting does, so a bigger party set by import is kept.
     const rows = await db()`
       update guests set
         name = ${name}, first_name = ${g.first_name}, last_name = ${g.last_name || null},
         phone = ${g.phone || null}, email = ${g.email || null},
-        party_size = case when plus_one_allowed = ${g.plus_one_allowed} then party_size
-                          else ${g.plus_one_allowed ? 2 : 1} end,
-        plus_one_allowed = ${g.plus_one_allowed},
-        plus_one = ${g.plus_one_allowed ? g.plus_one : null},
+        party_size = ${1 + g.extra},
+        plus_one_allowed = ${g.extra > 0},
+        plus_one = ${g.extra === 1 ? g.plus_one : null},
         side = ${normalizeSide(g.side, site.names.first, site.names.second)}
       where id = ${id}
       returning id`;
