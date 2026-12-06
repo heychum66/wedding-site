@@ -1,10 +1,10 @@
 /* Ported verbatim from wedding-prototype.html. Only the font tokens changed to point at next/font. */
-/* Layout: an engraved black-tie invitation on ivory card stock — centered formal hero, gold hairlines, sapphire and emerald bands carrying the key moments. Single committed light look in the wedding colors. */
+/* Layout: an engraved invitation on ivory card stock — centered formal hero, gold hairlines, midnight-blue bands carrying the key moments. Wedding colors: midnight blue and gold, nothing else. */
 :root{
   --sky:#FAF6EC; --paper:#F2ECDD; --ink:#13264F; --ink-soft:#5A6278;
-  --sapphire:#163D8C; --sapphire-deep:#0F2A63; --emerald:#0E5A43; --emerald-deep:#0A4433; --white:#FFFFFF;
+  --sapphire:#14274A; --sapphire-deep:#0B1A33; --white:#FFFFFF;
   --gold:#9A7628; --gold-deep:#9A7628; --gold-hi:#D9BC74; --rose:#B4452F; --line:rgba(154,118,40,.30);
-  --btn-bg:#163D8C; --btn-fg:#FFFFFF;
+  --btn-bg:#14274A; --btn-fg:#FFFFFF;
   --display:var(--font-playfair),"Playfair Display",Georgia,serif;
   --serif:var(--font-playfair),"Playfair Display",Georgia,serif;
   --body:var(--font-hanken),"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
@@ -13,10 +13,10 @@
 
 /* ===== colored bands (wedding colors) ===== */
 .count,.rsvp-sec,.live,footer{--ink:#FAF6EC;--ink-soft:rgba(250,246,236,.74);--gold:#D9BC74;--gold-deep:#D9BC74;--line:rgba(217,188,116,.38);--rose:#F2B7A6;--btn-bg:#D9BC74;color:var(--ink)}
-.count{--sky:#163D8C;--paper:#0F2A63;--btn-fg:#0F2A63;background:linear-gradient(180deg,#163D8C,#0F2A63)!important;border:0!important}
-.rsvp-sec{--sky:#0E5A43;--paper:#0A4433;--btn-fg:#0A4433;background:radial-gradient(900px 500px at 85% 0%,rgba(255,255,255,.06),transparent 60%),linear-gradient(180deg,#0E5A43,#0A4433)!important;border:0!important}
-.live{--sky:#0E5A43;--paper:#0A4433;--btn-fg:#0A4433;background:linear-gradient(180deg,#0E5A43,#0A4433)!important;border:0!important}
-footer{--sky:#0F2A63;--paper:#0F2A63;--btn-fg:#0F2A63;background:linear-gradient(180deg,#163D8C,#0F2A63)}
+.count{--sky:#14274A;--paper:#0B1A33;--btn-fg:#0B1A33;background:linear-gradient(180deg,#1B3561,#0B1A33)!important;border:0!important}
+.rsvp-sec{--sky:#14274A;--paper:#0B1A33;--btn-fg:#0B1A33;background:radial-gradient(900px 500px at 85% 0%,rgba(217,188,116,.07),transparent 60%),linear-gradient(180deg,#14274A,#0B1A33)!important;border:0!important}
+.live{--sky:#14274A;--paper:#0B1A33;--btn-fg:#0B1A33;background:linear-gradient(180deg,#14274A,#0B1A33)!important;border:0!important}
+footer{--sky:#0B1A33;--paper:#0B1A33;--btn-fg:#0B1A33;background:linear-gradient(180deg,#1B3561,#0B1A33)}
 *{box-sizing:border-box}
 body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6;overflow-x:hidden;font-weight:400}
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -50,7 +50,7 @@ nav ul a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--gold)}
 }
 
 /* hero */
-.hero{padding-block:clamp(56px,9vw,112px);text-align:center;position:relative;background:radial-gradient(900px 520px at 8% -10%,rgba(22,61,140,.09),transparent 62%),radial-gradient(900px 520px at 92% 0%,rgba(14,90,67,.09),transparent 62%)}
+.hero{padding-block:clamp(56px,9vw,112px);text-align:center;position:relative;background:radial-gradient(900px 520px at 8% -10%,rgba(20,39,74,.08),transparent 62%),radial-gradient(900px 520px at 92% 0%,rgba(154,118,40,.07),transparent 62%)}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 20%,rgba(205,174,106,.10),transparent 70%);pointer-events:none}
 .hero .meta{display:grid;gap:10px;justify-items:center}
 .rule{display:flex;align-items:center;gap:14px;justify-content:center;color:var(--gold);margin-block:26px}
@@ -198,7 +198,7 @@ footer p{color:var(--ink-soft);margin-top:18px;font:500 .76rem var(--body);lette
 .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
 .btn:hover::after{transform:translateX(120%)}
 .venue{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
-.venue:hover{transform:translateY(-4px);box-shadow:0 34px 60px -30px rgba(22,61,140,.35)}
+.venue:hover{transform:translateY(-4px);box-shadow:0 34px 60px -30px rgba(11,26,51,.35)}
 @supports (animation-timeline: view()){
   @keyframes reveal{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
   @keyframes hair{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -363,7 +363,7 @@ footer .spray{width:clamp(130px,20vw,280px);opacity:.75}
 .spray .bry{transform-box:fill-box;transform-origin:50% 50%}
 @keyframes stemdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes leafin{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
-.leafrule{display:block;width:150px;height:auto;color:var(--emerald);margin-top:4px;overflow:visible}
+.leafrule{display:block;width:150px;height:auto;color:var(--gold);margin-top:4px;overflow:visible}
 .count .leafrule,.rsvp-sec .leafrule,.live .leafrule,footer .leafrule{color:var(--gold)}
 .shead::after{display:none}
 .leafrule .lr-l{transform-box:fill-box;transform-origin:100% 50%}
@@ -538,46 +538,56 @@ body{margin:0}
   .ring .in{padding:18px}
 }
 
-/* ===== /invite: the digital invitation ===== */
-.inv{min-height:100vh;min-height:100dvh;background:var(--sky)}
+/* ===== /invite: the digital invitation (midnight card, gold lettering) ===== */
+.inv{--sky:#14274A;--paper:#0B1A33;--ink:#EFE3C2;--ink-soft:rgba(239,227,194,.72);--gold:#D9BC74;--gold-deep:#D9BC74;--line:rgba(217,188,116,.34);--btn-bg:#D9BC74;--btn-fg:#0B1A33;
+  min-height:100vh;min-height:100dvh;color:var(--ink);background:radial-gradient(120% 60% at 50% 0%,#1B3561 0%,#0B1A33 70%) #0B1A33}
 .inv-top{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 16px 28px}
-.inv-dear{margin:0;min-height:1.4em;font:italic 400 clamp(1.3rem,4vw,1.7rem)/1.2 var(--display);color:var(--ink);opacity:0;transition:opacity .8s}
+.inv-dear{margin:0;min-height:1.4em;font:italic 400 clamp(1.3rem,4vw,1.7rem)/1.2 var(--display);color:#E3C77A;opacity:0;transition:opacity .8s}
 .inv-dear.on{opacity:1}
-.inv-card{position:relative;width:min(560px,100%);padding:clamp(48px,9vw,72px) clamp(24px,6vw,56px);background:var(--white);border:1px solid var(--gold);outline:1px solid var(--line);outline-offset:-10px;box-shadow:0 40px 80px -50px rgba(19,38,79,.45);text-align:center;color:var(--ink)}
-.inv-card .spray{width:clamp(70px,14vw,110px)}
-.inv-card .spray.sp-tl{top:6px;left:6px}.inv-card .spray.sp-tr{top:6px;right:6px}
-.inv-card .spray.sp-bl{bottom:6px;left:6px}.inv-card .spray.sp-br{bottom:6px;right:6px}
-.inv-card > *:not(.spray){position:relative;z-index:1}
-.inv-card .mono{margin:0 auto 22px}
-.inv-names{margin:0;display:grid;justify-items:center;font:400 clamp(3rem,12vw,4.6rem)/1 var(--display);color:var(--sapphire-deep)}
-.inv-names .amp{font:italic 400 .5em/1.2 var(--display);color:var(--gold)}
-.inv-request{margin:22px auto 0;max-width:30ch;font:italic 400 clamp(1.05rem,3.4vw,1.25rem)/1.45 var(--display)}
-.inv-when{margin:24px 0 0;font:400 clamp(1.05rem,3.4vw,1.25rem)/1.55 var(--display)}
-.inv-where{margin:20px 0 0;font:400 clamp(1rem,3.2vw,1.15rem)/1.5 var(--body);letter-spacing:.04em}
-.inv-reception{margin:20px 0 0;font:italic 400 clamp(1rem,3.2vw,1.15rem)/1.45 var(--display)}
-.inv-attire{margin:26px 0 0;font:500 .74rem var(--body);letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.inv-card{width:min(540px,100%);padding:clamp(48px,9vw,68px) clamp(24px,6vw,52px);background:#0B1A33;border:1px solid #C9A54C;outline:1px solid rgba(201,165,76,.35);outline-offset:-9px;box-shadow:0 40px 80px -40px rgba(0,0,0,.7);text-align:center}
+.inv-card p{text-wrap:balance}
+.inv-card .mono{margin:0 auto 26px;width:56px;height:56px;border-color:#C9A54C;color:#E3C77A}
+.inv-card .mono span{color:#E3C77A}
+.inv-names{margin:0;display:grid;justify-items:center;font:400 clamp(3.2rem,13vw,4.4rem)/1 var(--display);color:#E3C77A}
+.inv-names .amp{font:italic 400 .46em/1.25 var(--display);color:#E3C77A}
+.inv-rule{width:60px;height:1px;margin:24px auto 0;background:#C9A54C}
+.inv-request{margin:22px auto 0;max-width:30ch;font:italic 400 clamp(1.05rem,3.4vw,1.2rem)/1.45 var(--display);color:#EFE3C2}
+.inv-when{margin:22px 0 0;font:400 clamp(1.15rem,3.6vw,1.3rem)/1.55 var(--display);color:#EFE3C2}
+.inv-where{margin:20px 0 0;font:500 .8rem/1.9 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#E3C77A}
+.inv-reception{margin:18px 0 0;font:italic 400 clamp(1rem,3.2vw,1.12rem)/1.45 var(--display);color:#EFE3C2}
+.inv-attire{margin:26px 0 0;font:500 .72rem var(--body);letter-spacing:.32em;text-transform:uppercase;color:#C9A54C}
 .inv-next{display:grid;justify-items:center;gap:6px;color:var(--ink-soft);text-decoration:none;font:500 .74rem var(--body);letter-spacing:.28em;text-transform:uppercase}
 .inv-next span{font-size:1.1rem;color:var(--gold);animation:bob .9s ease-in-out infinite alternate}
-.inv-h{margin:0;text-align:center;font:400 clamp(2.2rem,6vw,3.2rem)/1.05 var(--display)}
-.inv-sub{margin:10px 0 34px;text-align:center;font:500 .74rem var(--body);letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.inv-h{margin:0;text-align:center;font:400 clamp(2.2rem,6vw,3.2rem)/1.05 var(--display);color:#E3C77A}
+.inv-sub{margin:10px 0 34px;text-align:center;font:500 .74rem var(--body);letter-spacing:.32em;text-transform:uppercase;color:var(--ink-soft)}
+.inv-reply{border-top:1px solid var(--line)!important}
 .inv-form{max-width:560px;margin:0 auto}
+.inv-details{border-top:1px solid var(--line)}
 .inv-details .inv-h{margin-bottom:30px}
 .inv-stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:880px;margin:0 auto 30px}
-.inv-stops > div{display:grid;gap:8px;justify-items:center;text-align:center;padding:26px 20px;background:var(--white);border:1px solid var(--line)}
-.inv-stops h3{margin:0;font:400 1.6rem/1.15 var(--display)}
+.inv-stops > div{display:grid;gap:8px;justify-items:center;text-align:center;padding:26px 20px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.inv-stops .eyebrow{color:var(--gold)}
+.inv-stops h3{margin:0;font:400 1.6rem/1.15 var(--display);color:#E3C77A}
 .inv-stops address{font-style:normal;color:var(--ink-soft)}
 .inv-stops .maps{margin-top:10px}
-.inv-site{padding:clamp(48px,8vw,80px) 0;background:var(--paper);border-top:1px solid var(--line);text-align:center}
+.inv .cal-menu{background:#13284B;border-color:var(--line)}
+.inv .cal-menu a{color:var(--ink)}
+.inv .cal-menu a:hover,.inv .cal-menu a:focus-visible{background:rgba(217,188,116,.12);color:var(--gold)}
+.inv-site{padding:clamp(48px,8vw,80px) 0;border-top:1px solid var(--line);text-align:center}
 .inv-site p{max-width:44ch;margin:0 auto 20px;color:var(--ink-soft)}
-.inv-card p{text-wrap:balance}
 
 /* ===== /admin test mode banner ===== */
 .admin .testmode{margin-bottom:34px;padding:22px 24px;border:2px solid var(--gold);background:rgba(217,188,116,.10)}
 .admin .testmode.off{border-color:#7FD1A8;background:rgba(127,209,168,.10)}
 .admin .testmode-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .admin .testmode-head p{margin:0;color:var(--ink-soft);max-width:70ch}
-.admin .testmode-pill{padding:6px 14px;font:600 .74rem var(--body);letter-spacing:.24em;text-transform:uppercase;background:var(--gold);color:#0B3D2E}
+.admin .testmode-pill{padding:6px 14px;font:600 .74rem var(--body);letter-spacing:.24em;text-transform:uppercase;background:var(--gold);color:#0B1A33}
 .admin .testmode.off .testmode-pill{background:#7FD1A8}
 .admin .testmode-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 24px;margin-top:18px}
 .admin .testmode-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .admin .del.go:disabled{opacity:.45;cursor:not-allowed}
+
+/* Even-height numbers everywhere (Playfair defaults to old-style digits that dip below the line).
+   Font shorthands elsewhere reset this, hence !important; counters keep fixed-width digits. */
+*{font-variant-numeric:lining-nums!important}
+.count *,.ring *,.admin .totals *{font-variant-numeric:lining-nums tabular-nums!important}

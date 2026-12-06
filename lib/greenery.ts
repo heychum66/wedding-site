@@ -3,8 +3,9 @@
 // the server render the SVG and the client only has to start the animation.
 
 const PAL = {
-  green: { leaf: ["#0E5A43", "#1F6E52", "#2F8566", "#5E9A7E", "#8DB8A2"], stem: "#2F5E49", berry: "#B08D3E", rib: "rgba(255,255,255,.35)", op: 0.95 },
-  light: { leaf: ["#D9BC74", "#BFD9C9", "#E8E1CF", "#9CC5B0", "#F3EEE4"], stem: "#D9BC74", berry: "#F3EEE4", rib: "rgba(10,68,51,.25)", op: 0.9 },
+  // Named "green" for history; the sprays are gold now (wedding colors: midnight blue and gold).
+  green: { leaf: ["#8A6A24", "#9A7628", "#B08D3E", "#C9A54C", "#DCC27E"], stem: "#8A6A24", berry: "#14274A", rib: "rgba(255,255,255,.35)", op: 0.95 },
+  light: { leaf: ["#D9BC74", "#E3C77A", "#EFE3C2", "#C9A54C", "#F3EEE4"], stem: "#D9BC74", berry: "#F3EEE4", rib: "rgba(11,26,51,.25)", op: 0.9 },
 };
 type Pal = (typeof PAL)["green"];
 type Kind = "euc" | "olive" | "fern";

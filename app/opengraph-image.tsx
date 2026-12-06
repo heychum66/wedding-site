@@ -41,7 +41,7 @@ export default async function Image() {
           Together with their families
         </div>
         {rule}
-        <div style={{ display: "flex", alignItems: "baseline", gap: 28, fontFamily: "Bodoni", fontSize: 150, color: "#0F2A63", lineHeight: 1, margin: "26px 0" }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 28, fontFamily: "Bodoni", fontSize: 150, color: "#0B1A33", lineHeight: 1, margin: "26px 0" }}>
           <span>Evan</span>
           <span style={{ fontFamily: "Bodoni Italic", fontSize: 90, color: gold }}>&amp;</span>
           <span>Remy</span>
