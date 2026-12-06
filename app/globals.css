@@ -607,3 +607,12 @@ body{margin:0}
 .admin-tabs .mode.live{background:#7FD1A8;color:#0B1A33}
 .admin .admin-panel > .owner{margin-top:0;border-top:0;padding-top:0}
 .admin .admin-panel .testmode{margin-bottom:0}
+
+/* ===== home hero: midnight and gold, like the invitation card ===== */
+.hero{--ink:#FAF6EC;--ink-soft:rgba(250,246,236,.74);--gold:#D9BC74;--gold-deep:#D9BC74;--line:rgba(217,188,116,.38);--btn-bg:#D9BC74;--btn-fg:#0B1A33;--sky:#14274A;--paper:#0B1A33;color:var(--ink);background:radial-gradient(900px 520px at 50% -10%,rgba(217,188,116,.08),transparent 62%),linear-gradient(180deg,#14274A,#0B1A33)}
+.hero::before{background:radial-gradient(520px circle at var(--mx,50%) var(--my,22%),rgba(217,188,116,.10),transparent 70%)}
+.hero .names{color:#E3C77A}
+.hero .names .w.shine{background:linear-gradient(100deg,#E3C77A 40%,#FFF1C9 50%,#E3C77A 60%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .datebox{color:#FAF6EC}
+.hero .datebox small{color:#E3C77A}
+.hero{border-bottom:1px solid rgba(217,188,116,.28)}

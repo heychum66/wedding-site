@@ -52,12 +52,12 @@ export default function HeroShell({ children }: { children: ReactNode }) {
         const fade = Math.min(1, b.y / (H * 0.35));
         x.beginPath();
         x.arc(bx, b.y, b.r, 0, 6.283);
-        x.strokeStyle = `rgba(176,141,62,${b.a * fade})`;
+        x.strokeStyle = `rgba(217,188,116,${b.a * fade})`;
         x.lineWidth = 0.8;
         x.stroke();
         x.beginPath();
         x.arc(bx - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.3, 0, 6.283);
-        x.fillStyle = `rgba(22,61,140,${b.a * fade * 0.5})`;
+        x.fillStyle = `rgba(227,199,122,${b.a * fade * 0.35})`;
         x.fill();
         if (b.y < -10) Object.assign(b, mk(false));
       }

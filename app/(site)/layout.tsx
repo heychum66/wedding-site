@@ -19,7 +19,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         <Spray corner="br" preset="hero-small" tone="light" seed={9} index={9} />
         <div className="wrap">
           <div className="big">{names.first} &amp; {names.second}</div>
-          <p>09.18.2027 · Pittsburgh, PA</p>
+          <p>September 18, 2027 · Pittsburgh, PA</p>
         </div>
       </footer>
     </div>
