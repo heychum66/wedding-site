@@ -628,14 +628,14 @@ body{margin:0}
 @media (max-width:760px){
   .admin table{min-width:0;display:block}
   .admin thead{display:none}
-  .admin tbody{display:grid;gap:12px}
-  .admin tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:16px;border:1px solid var(--line);background:rgba(250,246,236,.03)}
+  .admin tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .admin tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-width:0;gap:10px 16px;padding:16px;border:1px solid var(--line);background:rgba(250,246,236,.03)}
   .admin tbody td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
   .admin tbody td[colspan]{grid-column:1/-1}
   .admin td.c-name{grid-column:1/-1;font-size:1.05rem}
   .admin td[data-label]::before{content:attr(data-label);display:block;margin-bottom:3px;font:500 .64rem var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
   .admin td.c-acts{grid-column:1/-1;padding-top:6px}
-  .admin td.c-acts .acts{gap:8px}
+  .admin td.c-acts .acts{gap:8px;flex-wrap:wrap}
   .admin td.c-acts .del{padding:10px 12px}
 }
 .admin details.hint summary{cursor:pointer;color:var(--gold);font-size:.9rem;list-style-position:inside}
