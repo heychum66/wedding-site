@@ -7,12 +7,6 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 /** Escaped, with the last two words glued so a phone never leaves one word alone on a line. */
 const tidy = (s: string) => esc(s).replace(/ (\S+)$/, "&nbsp;$1");
 /** Escaped, with every space unbreakable: a short phrase that should never split. */
-/** "St. Stanislaus Kostka Church" can only break in the middle: "St. Stanislaus / Kostka Church". */
-const halves = (s: string) => {
-  const w = s.split(" ");
-  const h = Math.ceil(w.length / 2);
-  return `${keep(w.slice(0, h).join(" "))} ${keep(w.slice(h).join(" "))}`;
-};
 const keep = (s: string) => esc(s).replace(/ /g, "&nbsp;");
 
 export type Confirmed = Pick<RsvpRow, "name" | "attending" | "party_size" | "meal" | "allergies" | "party" | "song" | "note">;
@@ -36,9 +30,10 @@ export function confirmationEmail(
     : [];
   const deadline = site.rsvpDeadlineLabel.replace(/^By/, "by");
   const headline = r.attending ? "You're on the list" : "We'll miss you";
-  const intro = r.attending
-    ? `Thank you, ${first}! ${r.party_size === 1 ? "We can't wait to celebrate with you." : r.party_size === 2 ? "We can't wait to celebrate with you both." : `We can't wait to celebrate with all ${r.party_size} of you.`}`
-    : `Thank you for letting us know, ${first}. We'll raise a glass for you.`;
+  // Two short lines, each one thought, so neither wraps on a phone.
+  const thanks = r.attending ? `Thank you, ${first}!` : `Thank you, ${first}.`;
+  const after = r.attending ? "We can't wait to celebrate with you." : "We'll raise a glass for you.";
+  const intro = `${thanks} ${after}`;
   const text = [
     headline,
     "",
@@ -57,12 +52,14 @@ export function confirmationEmail(
       : []),
     `Need to change something? You can update your reply ${deadline}:`,
     link,
-    ...(opts.website ? ["", "Travel, parking, attire and the registry are on our wedding website:", opts.website] : []),
+    ...(opts.website ? ["", "Travel, parking and the registry:", opts.website] : []),
   ].join("\n");
 
   const serif = "'Playfair Display','Times New Roman',Times,serif;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1";
   const sans = "'Hanken Grotesk','Helvetica Neue',Arial,sans-serif";
-  const caps = `font-family:${sans};font-size:11px;letter-spacing:3px;line-height:1.8;text-transform:uppercase;color:#C9A54C`;
+  const caps = `font-family:${sans};font-size:10px;letter-spacing:2px;line-height:1.8;text-transform:uppercase;color:#C9A54C`;
+  // Fixed lines never wrap; text a guest typed (names, allergies) still may if it is very long.
+  const one = "white-space:nowrap";
   const rows = (r.attending ? ps : [])
     .map(
       (p) => `<tr><td style="padding:12px 0;border-top:1px solid rgba(201,165,76,.3);text-align:left">
@@ -76,28 +73,28 @@ export function confirmationEmail(
   const html = `<!doctype html><html><head><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Hanken+Grotesk:wght@500&display=swap" rel="stylesheet"></head>
 <body style="margin:0;background:#0B1A33;color:#FAF6EC">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="background:#0B1A33"><tr><td align="center" style="padding:32px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="max-width:520px;background:#0B1A33;border:1px solid #C9A54C"><tr><td style="padding:8px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid rgba(201,165,76,.45)"><tr><td align="center" style="padding:36px 18px 32px">
-<p style="margin:0;${caps}">${keep(`${names.first} & ${names.second}`)}${changed ? "<br>Reply&nbsp;updated" : ""}</p>
-<h1 style="margin:16px 0 0;font-family:${serif};font-weight:400;font-size:36px;line-height:1.15;color:#E3C77A">${tidy(headline)}</h1>
-<div style="width:70px;height:1px;background:#C9A54C;margin:22px auto"></div>
-<p style="margin:0 auto;max-width:360px;font-family:${serif};font-style:italic;font-size:18px;line-height:1.5;color:#FAF6EC">${tidy(intro)}</p>
-${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:380px;margin:26px auto 0">${rows}</table>` : ""}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="background:#0B1A33"><tr><td align="center" style="padding:28px 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="max-width:520px;background:#0B1A33;border:1px solid #C9A54C"><tr><td style="padding:6px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid rgba(201,165,76,.45)"><tr><td align="center" style="padding:34px 12px 30px">
+<p style="margin:0;${caps};${one}">${esc(names.first)} &amp; ${esc(names.second)}${changed ? " &middot; Reply updated" : ""}</p>
+<h1 style="margin:16px 0 0;font-family:${serif};font-weight:400;font-size:30px;line-height:1.2;color:#E3C77A;${one}">${headline}</h1>
+<div style="width:70px;height:1px;background:#C9A54C;margin:20px auto"></div>
+<p style="margin:0;font-family:${serif};font-style:italic;font-size:16px;line-height:1.6;color:#FAF6EC">${esc(thanks)}<br><span style="${one}">${esc(after)}</span></p>
+${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:380px;margin:24px auto 0">${rows}</table>` : ""}
 ${
   r.attending
-    ? `<p style="margin:28px 0 0;font-family:${serif};font-size:20px;line-height:1.4;color:#FAF6EC">${esc(inv.date).replace(/^(\S+) (.*)$/, (_, d, rest) => `${d} ${rest.replace(/ /g, "&nbsp;")}`)}<br>${esc(site.ceremony.time)}</p>
-<p style="margin:16px 0 0;${caps};line-height:2;color:#E3C77A">${halves(site.ceremony.name)}<br>${halves(`then ${reception.name}`)}</p>
-<p style="margin:18px 0 0;${caps}">Formal&nbsp;attire<br>Adults&nbsp;only</p>`
+    ? `<p style="margin:26px 0 0;font-family:${serif};font-size:17px;line-height:1.5;color:#FAF6EC"><span style="${one}">${esc(inv.date)}</span><br>${esc(site.ceremony.time)}</p>
+<p style="margin:14px 0 0;${caps};line-height:2;color:#E3C77A"><span style="${one}">${esc(site.ceremony.name)}</span><br><span style="${one}">then ${esc(reception.name)}</span></p>
+<p style="margin:14px 0 0;${caps};${one}">Formal attire &middot; Adults only</p>`
     : ""
 }
 </td></tr></table></td></tr></table>
-<p style="margin:26px 0 0"><a href="${esc(link)}" style="display:inline-block;border:1px solid #D9BC74;color:#E3C77A;text-decoration:none;padding:14px 22px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:2px;text-transform:uppercase">Change&nbsp;my&nbsp;reply</a></p>
-<p style="margin:14px 0 0;font-family:${sans};font-size:13px;color:rgba(250,246,236,.65)">You can update it ${keep(deadline)}.</p>
+<p style="margin:26px 0 0"><a href="${esc(link)}" style="display:inline-block;border:1px solid #D9BC74;color:#E3C77A;text-decoration:none;padding:14px 22px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:2px;text-transform:uppercase;${one}">Change my reply</a></p>
+<p style="margin:14px 0 0;font-family:${sans};font-size:13px;color:rgba(250,246,236,.65);${one}">You can update it ${esc(deadline)}.</p>
 ${
   opts.website
-    ? `<p style="margin:30px 0 0;font-family:${sans};font-size:14px;line-height:1.5;color:rgba(250,246,236,.8)">Travel, parking, attire and the registry are on our wedding&nbsp;website.</p>
-<p style="margin:14px 0 0"><a href="${esc(opts.website)}" style="display:inline-block;background:#D9BC74;color:#0B1A33;text-decoration:none;padding:14px 22px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:2px;text-transform:uppercase">Visit&nbsp;our wedding&nbsp;website</a></p>`
+    ? `<p style="margin:30px 0 0;font-family:${sans};font-size:14px;color:rgba(250,246,236,.8);${one}">Travel, parking and the registry:</p>
+<p style="margin:12px 0 0"><a href="${esc(opts.website)}" style="display:inline-block;background:#D9BC74;color:#0B1A33;text-decoration:none;padding:14px 22px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:2px;text-transform:uppercase;${one}">Visit our wedding website</a></p>`
     : ""
 }
 </td></tr></table></body></html>`;
