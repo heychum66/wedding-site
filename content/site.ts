@@ -93,20 +93,6 @@ export const site = {
   registryNote:
     "Real talk: between the two of us (and three cats), we already own way too much stuff. Our closets are begging you, no more things! If you'd like to give a gift, help us make memories instead: our honeymoon, a few fancy dinners, and the trips we keep talking about.",
 
-  travel: {
-    flying: {
-      heading: "Flying in",
-      big: "PIT",
-      small: "Pittsburgh International",
-      body: "About 25 minutes to the church and 35–45 to Edgewood. Rideshare is easy from the airport.",
-    },
-    driving: {
-      heading: "Driving in",
-      big: "~3 hr",
-      small: "from Columbus via I-70",
-      body: "Both stops are a short drive apart: the church in the city, Edgewood about 20 minutes east.",
-    },
-  },
 };
 
 export type Faq = { q: string; a: string; link?: Link };
@@ -141,7 +127,7 @@ export const faq: Faq[] = [
   },
   {
     q: "Where should I stay?",
-    a: "We're setting up a hotel block. The link will be on the Travel tab.",
+    a: "We're setting up a hotel block. We'll share the details soon.",
   },
   {
     q: "Will it be indoors?",
