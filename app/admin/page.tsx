@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { site } from "@/content/site";
 import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/admin-auth";
 import { db, type GuestRow, type RsvpRow } from "@/lib/db";
+import { emailEnabled } from "@/lib/guests";
 import { sheetEnabled } from "@/lib/sheet";
 import AdminDashboard, { type AdminRow } from "@/components/AdminDashboard";
 import AdminGuests, { type GuestListRow } from "@/components/AdminGuests";
@@ -45,6 +46,7 @@ async function GuestList() {
     plus_one_name: g.plus_one_name,
     side: g.side,
     texted_at: g.texted_at?.toISOString() ?? null,
+    emailed_at: g.emailed_at?.toISOString() ?? null,
     attending: g.attending,
     replied_party: g.replied_party,
   }));
@@ -62,7 +64,8 @@ async function GuestList() {
               inviteText={site.inviteText}
               couple={site.names}
               maxExtra={site.maxPartySize - 1}
-              test={{ on: settings.test_mode, phone: settings.test_phone }}
+              test={{ on: settings.test_mode, phone: settings.test_phone, email: settings.test_email }}
+              canEmail={emailEnabled()}
             />
           ),
         },

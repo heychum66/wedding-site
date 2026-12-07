@@ -669,3 +669,54 @@ body{margin:0}
 .cal-menu a,.inv .cal-menu a{color:#FAF6EC}
 .cal-menu li+li a{border-top-color:rgba(217,188,116,.3)}
 .cal-menu a:hover,.cal-menu a:focus-visible,.inv .cal-menu a:hover,.inv .cal-menu a:focus-visible{background:rgba(217,188,116,.16);color:#E3C77A}
+
+/* RSVP page: no form, just the three ways to reply. */
+.ways{list-style:none;margin:8px auto 0;padding:0;max-width:820px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center}
+.ways li{border:1px solid var(--line);padding:26px 16px}
+.ways p{margin:12px 0 0;font:italic 400 1.25rem/1.35 var(--display);color:var(--ink);white-space:nowrap}
+.ways-note{margin:30px auto 0;text-align:center;color:var(--ink-soft)}
+.reply-back{max-width:820px;margin:0 auto 22px;text-align:center}
+.reply-back p{margin:0 0 12px;font:italic 400 1.35rem var(--display);color:var(--ink)}
+@media (max-width:760px){.ways{grid-template-columns:1fr;max-width:420px}}
+
+/* ===== Printables (admin): QR stickers and reply cards ===== */
+.print-page{background:#fff;color:#0B1A33;min-height:100vh;padding:28px 16px}
+.print-page .btn{--btn-bg:#0B1A33;--btn-fg:#fff}
+.sticker-help{max-width:8.5in;margin:0 auto 24px}
+.sticker-help h2{font:400 2rem var(--display);margin:0 0 8px}
+.sticker-help p{color:#4a5568;margin:0 0 12px}
+.sticker-acts{display:flex;flex-wrap:wrap;gap:10px}
+/* 2-inch squares, 3 across and 4 down on Letter paper. Adjust the gaps here if a test print is off. */
+.stickers+.stickers{margin-top:24px}
+.stickers{--gap-x:.625in;--gap-y:.583in;--top:.625in;page:stickers;display:grid;grid-template-columns:repeat(3,2in);grid-auto-rows:2in;column-gap:var(--gap-x);row-gap:var(--gap-y);justify-content:center}
+.sticker{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:2in;height:2in;outline:1px dashed #d8cfb4;outline-offset:-1px;break-inside:avoid;text-align:center}
+.st-top{font:600 7.5pt var(--body);letter-spacing:.2em;text-transform:uppercase;color:#9A7A2E}
+.st-qr svg{display:block;width:1.2in;height:1.2in}
+.st-name{font:italic 400 9pt var(--display);max-width:1.8in;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@page stickers{size:letter;margin:0}
+@media print{
+  .no-print{display:none!important}
+  .print-page{padding:0;min-height:0}
+  .stickers{padding-top:var(--top)}
+  .sticker{outline:0}
+  .stickers{break-after:page;height:11in;box-sizing:border-box}
+  .stickers:last-of-type{break-after:auto}
+  .stickers+.stickers{margin-top:0}
+}
+/* Reply cards: four A2 cards on one Letter sheet. */
+.rcards{page:cards;display:grid;grid-template-columns:repeat(2,4.25in);grid-template-rows:repeat(2,5.5in);justify-content:center;width:8.5in;margin:0 auto;box-shadow:0 0 0 1px #e6dcc3}
+.rcard{box-sizing:border-box;outline:1px dashed #cdbf98;outline-offset:-.5px;padding:.42in .4in .3in;display:flex;flex-direction:column;color:#0B1A33;font:400 9pt var(--body)}
+.rc-eyebrow{margin:0;text-align:center;font:600 7pt var(--body);letter-spacing:.22em;text-transform:uppercase;color:#9A7A2E}
+.rc-names{margin:6px 0 16px;text-align:center;font:italic 400 19pt/1 var(--display)}
+.rc-line{display:flex;align-items:flex-end;gap:8px;margin:0 0 12px}
+.rc-line span{font:600 6.5pt var(--body);letter-spacing:.18em;text-transform:uppercase;color:#9A7A2E;white-space:nowrap}
+.rc-line::after{content:"";flex:1;border-bottom:1px solid #0B1A33;height:14px}
+.rc-choice{display:flex;justify-content:space-between;margin:2px 0 14px;font:italic 400 10.5pt var(--display);white-space:nowrap}
+.rc-label{margin:0 0 6px;font:600 6.5pt var(--body);letter-spacing:.14em;text-transform:uppercase;color:#9A7A2E;white-space:nowrap}
+.rc-guest{display:flex;align-items:flex-end;gap:10px;height:21px}
+.rc-blank{flex:1;border-bottom:1px solid #0B1A33}
+.rc-meals{font:400 8.5pt var(--display);white-space:nowrap;letter-spacing:.02em}
+.rc-key{margin:6px 0 12px;font:italic 400 7pt var(--display);color:#4a5568;text-align:right;white-space:nowrap}
+.rc-foot{margin:auto 0 0;text-align:center;font:italic 400 8pt var(--display);color:#4a5568;white-space:nowrap}
+@page cards{size:letter;margin:0}
+@media print{.rcards{box-shadow:none;margin-top:0}}
