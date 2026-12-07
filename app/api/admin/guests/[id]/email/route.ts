@@ -28,6 +28,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/admin/guests/[i
     console.error("invite email failed", err);
     return Response.json({ error: "That email didn't send. Try again in a minute." }, { status: 502 });
   }
+  // A test email didn't reach the guest, so it doesn't count as invited.
+  if (s.test_mode) return Response.json({ emailed_at: null, to: "you" });
   const [row] = await db()<{ emailed_at: Date }[]>`update guests set emailed_at = now() where id = ${id} returning emailed_at`;
-  return Response.json({ emailed_at: row.emailed_at.toISOString(), to: s.test_mode ? "you" : guest.email });
+  return Response.json({ emailed_at: row.emailed_at.toISOString(), to: guest.email });
 }
