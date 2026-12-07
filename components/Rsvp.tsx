@@ -386,7 +386,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
         <input id="r-website" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} />
       </div>
       <button className="btn" type="submit" disabled={busy}>
-        Send RSVP
+        {admin ? "Save reply" : "Send RSVP"}
       </button>
       <div className={"status" + (status.err ? " err" : "")} role="status">
         {status.text}
