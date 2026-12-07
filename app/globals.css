@@ -667,3 +667,9 @@ body{margin:0}
   .datebox{font-size:min(1.7rem,6.6vw)}
   .datebox small{letter-spacing:.2em}
 }
+/* Narrow phones: time and event share a line, the note runs full width beneath them. */
+@media (max-width:420px){
+  .stops .venue .row{row-gap:2px;align-items:baseline}
+  .stops .venue .row>div:last-child{display:contents}
+  .stops .venue .row span{grid-column:1/-1}
+}
