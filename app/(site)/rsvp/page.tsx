@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
-import { dateShort } from "@/lib/dates";
-import Rsvp from "@/components/Rsvp";
+import FindInvite from "@/components/FindInvite";
 import SectionHead from "@/components/SectionHead";
 import Spray from "@/components/Spray";
 
@@ -16,18 +15,15 @@ export default function RsvpPage() {
         <SectionHead eyebrow={site.rsvpDeadlineLabel}>Kindly reply</SectionHead>
         <div className="rsvp">
           <div className="pitch">
-            <p>Tell us you&apos;re coming, pick your dinner, and request the song that gets you on the dance floor.</p>
-            <p>This is an adults-only celebration, so please reply only for the people on your invitation.</p>
+            <p>Let&apos;s find your invitation.</p>
+            <p className="fine">
+              <span className="line">It&apos;s in the text we sent you.</span>
+              <span className="line">No link handy? Find it here.</span>
+            </p>
             <p className="fine">You can update your reply {site.rsvpDeadlineLabel.replace(/^By/, "until")}.</p>
           </div>
           <div>
-            <Rsvp
-              meals={site.meals}
-              maxParty={site.maxPartySize}
-              deadline={site.rsvpDeadline}
-              requireContact={site.requireContact}
-              dateLabel={dateShort}
-            />
+            <FindInvite />
           </div>
         </div>
       </div>

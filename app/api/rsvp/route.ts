@@ -50,8 +50,15 @@ export async function GET(req: Request) {
   }
   const token = await currentToken();
   if (!token) return json({ reply: null, closed: rsvpClosed(), email: emailEnabled() });
-  const [row] = await db()<RsvpRow[]>`select * from rsvps where edit_token = ${token}`;
-  return json({ reply: row ? publicReply(row) : null, closed: rsvpClosed(), email: emailEnabled() });
+  const [row] = await db()<(RsvpRow & { invite_token: string | null })[]>`
+    select r.*, g.invite_token from rsvps r left join guests g on g.id = r.guest_id where r.edit_token = ${token}`;
+  return json({
+    reply: row ? publicReply(row) : null,
+    // A reply made from an invitation: the RSVP page sends them back to it.
+    invite: row?.invite_token ? `/invite?i=${row.invite_token}` : null,
+    closed: rsvpClosed(),
+    email: emailEnabled(),
+  });
 }
 
 async function parse(req: Request) {
@@ -161,21 +168,10 @@ export async function POST(req: Request) {
     return json({ reply: publicReply(row!) }, 201);
   }
 
-  const r = data;
-  const token = randomBytes(24).toString("base64url");
-  const row = await saveAndLog("New reply", data, null, async () => {
-    const [row] = await db()<RsvpRow[]>`
-      insert into rsvps (edit_token, name, email, attending, party_size, meal, allergies, party, song, note, plus_one_name,
-                         phone, address_street, address_city, address_state, address_zip)
-      values (${token}, ${r.name}, ${r.email}, ${r.attending}, ${r.party_size}, ${r.meal}, ${r.allergies}, ${db().json(r.party)}, ${r.song}, ${r.note},
-              ${r.plus_one_name}, ${r.phone}, ${r.address_street}, ${r.address_city}, ${r.address_state}, ${r.address_zip})
-      returning *`;
-    return row;
-  });
-  await setToken(token);
-  confirm(req, row!, null, false);
-  return json({ reply: publicReply(row!), edit_token: token }, 201);
+  // Every reply belongs to an invitation now; the RSVP page finds it first.
+  return json({ error: "Please reply from your invitation. Find it on the RSVP page." }, 403);
 }
+
 
 export async function PUT(req: Request) {
   const token = await currentToken();
