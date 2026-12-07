@@ -17,7 +17,7 @@ export const site = {
     start: "2027-09-18T14:30:00-04:00",
     end: "2027-09-18T22:30:00-04:00",
     description:
-      "2:30 PM Mass at St. Stanislaus Kostka Church (57 21st Street, Pittsburgh). Reception at Edgewood Country Club (100 Churchill Road): cocktails at 5:00, dinner at 6:00, last call at 10:00. Formal attire, adults only.",
+      "2:30 PM Mass at St. Stanislaus Kostka Church (57 21st Street, Pittsburgh). Reception at Edgewood Country Club (100 Churchill Road): cocktails 4:30 to 5:30, dinner at 6:00, last call at 10:00. Formal attire, adults only.",
   },
 
   /** First stop: the Mass. */
@@ -44,7 +44,7 @@ export const site = {
     parking: "Free parking in the club's lot.",
     /** Rows on The Day tab. */
     schedule: [
-      { t: "5:00 PM", what: "Cocktail hour", note: "Drinks and passed hors d'oeuvres." },
+      { t: "4:30 PM", what: "Cocktail hour", note: "Until 5:30. Drinks and passed hors d'oeuvres." },
       { t: "6:00 PM", what: "Dinner & dancing", note: "A seated dinner, then an open dance floor." },
       { t: "10:00 PM", what: "Last call", note: "One more song. Maybe two." },
     ],
