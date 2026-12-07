@@ -33,6 +33,9 @@ function Card() {
       <div className="rc-line">
         <span>Food allergies</span>
       </div>
+      <div className="rc-line">
+        <span>A song that gets you dancing</span>
+      </div>
       <p className="rc-foot">Or scan the code on your invitation to reply online.</p>
     </div>
   );
