@@ -9,15 +9,15 @@ export const site = {
   /** The wedding day, as a calendar date in the ceremony timezone. */
   date: "2027-09-18",
   timezone: "America/New_York",
-  /** What the countdown counts to: the Mass, 2pm Eastern. */
-  ceremonyStart: "2027-09-18T14:00:00-04:00",
+  /** What the countdown counts to: the Mass, 2:30pm Eastern. */
+  ceremonyStart: "2027-09-18T14:30:00-04:00",
   /** Used for the Google / Outlook / Apple calendar entries. */
   event: {
     title: "Evan & Remy's Wedding",
-    start: "2027-09-18T14:00:00-04:00",
+    start: "2027-09-18T14:30:00-04:00",
     end: "2027-09-18T22:30:00-04:00",
     description:
-      "2:00 PM Mass at St. Stanislaus Kostka Church (57 21st Street, Pittsburgh). Reception at Edgewood Country Club (100 Churchill Road): cocktails at 5:00, dinner at 6:00, last call at 10:00. Formal attire, adults only.",
+      "2:30 PM Mass at St. Stanislaus Kostka Church (57 21st Street, Pittsburgh). Reception at Edgewood Country Club (100 Churchill Road): cocktails at 5:00, dinner at 6:00, last call at 10:00. Formal attire, adults only.",
   },
 
   /** First stop: the Mass. */
@@ -29,7 +29,7 @@ export const site = {
     region: "PA",
     zip: "15222",
     area: "In the Strip District",
-    time: "2:00 PM",
+    time: "2:30 PM",
     parking: "Street parking and pay lots around 21st & Smallman Streets. Spots fill up on Saturdays, so give yourself a few extra minutes.",
   },
   /** Then: cocktails, dinner and dancing. */
@@ -53,7 +53,7 @@ export const site = {
   invitation: {
     request: "request the honour of your presence at the celebration of their marriage",
     date: "Saturday, September 18, 2027",
-    time: "2:00 PM",
+    time: "2:30 PM",
     place: "St. Stanislaus Kostka Church",
     city: "Pittsburgh, Pennsylvania",
     reception: "Reception to follow at Edgewood Country Club",
