@@ -31,6 +31,8 @@ type Props = {
   dateLabel: string;
   /** Show the "Dear …, we've saved N seats" block for invite links. Off where the page greets them itself. */
   greet?: boolean;
+  /** At /admin: Evan or Remy typing in a mailed-back reply card. Email is optional and the deadline doesn't apply. */
+  admin?: boolean;
 };
 
 const blank = (meals: string[]) => ({
@@ -55,7 +57,7 @@ const blank = (meals: string[]) => ({
 type Other = { name: string; meal: string; allergies: string };
 const blankOther = (meals: string[]): Other => ({ name: "", meal: meals[0] ?? "", allergies: "" });
 
-export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLabel, greet = true }: Props) {
+export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLabel, greet = true, admin = false }: Props) {
   const [f, setF] = useState(() => blank(meals));
   const [saved, setSaved] = useState<Reply | null>(null);
   const [editing, setEditing] = useState(false);
@@ -74,7 +76,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
     fetch(code ? `/api/rsvp?i=${encodeURIComponent(code)}` : "/api/rsvp", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { reply: Reply | null; closed?: boolean; guest?: Guest; email?: boolean } | null) => {
-        setClosed(d?.closed ?? Date.now() > new Date(deadline).getTime());
+        setClosed(!admin && (d?.closed ?? Date.now() > new Date(deadline).getTime()));
         setCanEmail(Boolean(d?.email));
         if (d?.guest) {
           const g = d.guest;
@@ -107,7 +109,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
         }));
       })
       .catch(() => {});
-  }, [deadline]);
+  }, [deadline, admin]);
 
   const setOther = (i: number, k: keyof Other) => (e: { target: { value: string } }) =>
     setF((s) => {
@@ -127,7 +129,7 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       nameRef.current?.focus();
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) {
+    if ((!admin || f.email.trim()) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) {
       setStatus({ text: "Add your email so we can send you a confirmation.", err: true });
       document.getElementById("r-email")?.focus();
       return;
@@ -159,9 +161,9 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
     setBusy(true);
     setStatus({ text: "Sending…", err: false });
     try {
-      const res = await fetch("/api/rsvp", {
+      const res = await fetch(admin ? "/api/admin/reply" : "/api/rsvp", {
         // An invite's reply is found by its code, so it can always be sent as new.
-        method: hasReply && !invite ? "PUT" : "POST",
+        method: hasReply && !invite && !admin ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
@@ -208,27 +210,27 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       <>
       {greeting}
       <div className="done">
-        <h3>{saved.attending ? "You're on the list" : "We'll miss you"}</h3>
+        <h3>{admin ? (saved.attending ? "Recorded: coming" : "Recorded: can't make it") : saved.attending ? "You're on the list" : "We'll miss you"}</h3>
         {saved.attending ? (
           <>
             <ul className="done-list">
               {people(saved).map((p, i) => (
                 <li key={i}>
-                  <b>{i === 0 ? "You" : p.label}</b>
+                  <b>{i === 0 ? (admin ? p.label : "You") : p.label}</b>
                   {p.meal}
                   {p.allergies && <small>Allergies: {p.allergies}</small>}
                 </li>
               ))}
             </ul>
-            <p style={{ margin: 0 }}>See you {dateLabel}!</p>
+            {!admin && <p style={{ margin: 0 }}>See you {dateLabel}!</p>}
           </>
         ) : (
           <p style={{ margin: 0 }}>Thanks for letting us know. We&apos;ll raise a glass for you.</p>
         )}
-        {saved.email && canEmail && <p className="fine" style={{ margin: 0 }}>We&apos;ve emailed a confirmation to {saved.email}.</p>}
+        {saved.email && canEmail && <p className="fine" style={{ margin: 0 }}>{admin ? "A confirmation was emailed to" : "We've emailed a confirmation to"} {saved.email}.</p>}
         {!closed && (
           <button className="btn ghost" style={{ justifySelf: "start" }} type="button" onClick={() => setEditing(true)}>
-            Change my reply
+            {admin ? "Edit this reply" : "Change my reply"}
           </button>
         )}
       </div>
@@ -256,8 +258,8 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
         <input id="r-name" ref={nameRef} autoComplete="name" placeholder="First and last" required value={f.name} onChange={set("name")} maxLength={200} />
       </div>
       <div className="f">
-        <label htmlFor="r-email">Email</label>
-        <input id="r-email" type="email" autoComplete="email" inputMode="email" placeholder="We'll send your confirmation here" required value={f.email} onChange={set("email")} maxLength={200} />
+        <label htmlFor="r-email">{admin ? "Email (optional)" : "Email"}</label>
+        <input id="r-email" type="email" autoComplete="email" inputMode="email" placeholder={admin ? "If they wrote one, they get a confirmation" : "We'll send your confirmation here"} required={!admin} value={f.email} onChange={set("email")} maxLength={200} />
       </div>
       {guest && !greet && (
         <p className="seat-note">

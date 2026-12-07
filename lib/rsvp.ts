@@ -18,15 +18,19 @@ const trimmed = (max: number) =>
 const required = (max: number, msg: string) => z.string().trim().min(1, msg).max(max);
 const contact = (max: number, msg: string) => (site.requireContact ? required(max, msg) : trimmed(max));
 
-export const rsvpSchema = z
+const EMAIL_MSG = "Add your email so we can send you a confirmation.";
+
+/**
+ * A reply, as the form sends it. Guests online must give an email (for the confirmation);
+ * a reply card typed in at /admin may not have one.
+ */
+const makeSchema = (emailRequired: boolean) => z
   .object({
     name: required(200, "Add your name so we know who's coming."),
     email: z
-      .string({ error: "Add your email so we can send you a confirmation." })
-      .trim()
-      .toLowerCase()
-      .max(200)
-      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Add your email so we can send you a confirmation."),
+      .union([z.string().trim().toLowerCase().max(200).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, EMAIL_MSG), z.literal("")])
+      .nullish()
+      .transform((v) => v || null),
     attending: z.boolean(),
     party_size: z.coerce.number().int().min(1).max(site.maxPartySize).default(1),
     meal: z.string().trim().max(60).optional().nullable(),
@@ -56,6 +60,7 @@ export const rsvpSchema = z
     party: r.attending ? r.party.slice(0, r.party_size - 1) : [],
   }))
   .transform((r) => ({ ...r, plus_one_name: companionNames(r) || null }))
+  .refine((r) => !emailRequired || r.email, { message: EMAIL_MSG, path: ["email"] })
   .refine((r) => !r.attending || (r.meal && site.meals.includes(r.meal)), {
     message: "Pick a dinner option.",
     path: ["meal"],
@@ -64,6 +69,10 @@ export const rsvpSchema = z
     (r) => !r.attending || (r.party.length === r.party_size - 1 && r.party.every((p) => p.meal && site.meals.includes(p.meal))),
     { message: "Pick a dinner for everyone in your party.", path: ["party"] },
   );
+
+export const rsvpSchema = makeSchema(true);
+/** A mailed-in reply card, typed in by Evan or Remy: the email is optional. */
+export const recordedReplySchema = makeSchema(false);
 
 export type RsvpInput = z.infer<typeof rsvpSchema>;
 
