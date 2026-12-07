@@ -44,23 +44,23 @@ export const site = {
     parking: "Free parking in the club's lot.",
     /** Rows on The Day tab. */
     schedule: [
-      { t: "4:30 PM", what: "Cocktail hour", note: "Until 5:30. Drinks and passed hors d'oeuvres." },
-      { t: "5:30 PM", what: "Dinner", note: "Until 6:30. A seated dinner." },
-      { t: "6:30 PM", what: "Dancing", note: "The dance floor is open until 10." },
+      { t: "4:30 PM", what: "Cocktail hour", note: "Drinks and hors d'oeuvres" },
+      { t: "5:30 PM", what: "Dinner", note: "A seated dinner" },
+      { t: "6:30 PM", what: "Dancing", note: "The floor is open until 10" },
       { t: "10:00 PM", what: "Last call", note: "One more song. Maybe two." },
     ],
   },
   /** The wording on the invitation card at /invite, line by line. */
   invitation: {
-    request: "request the honour of your presence at the celebration of their marriage",
+    request: "request the honour of your presence\nat the celebration of their marriage",
     date: "Saturday, September 18, 2027",
     time: "2:30 PM",
     place: "St. Stanislaus Kostka Church",
     city: "Pittsburgh, Pennsylvania",
-    reception: "Reception to follow at Edgewood Country Club",
+    reception: "Reception to follow at\nEdgewood Country Club",
   },
   /** Getting from the church to the club. */
-  between: "About 20 minutes by car, east on the Parkway (I-376).",
+  between: "About 20 minutes east via I-376.",
 
   /** RSVPs close at the end of this day (Eastern). The form switches to a "closed" message after. */
   rsvpDeadline: "2027-08-01T23:59:59-04:00",
@@ -87,7 +87,7 @@ export const site = {
    * { name: "Zola", url: "https://www.zola.com/registry/…", note: "Home goods and a honeymoon fund" }
    */
   registries: [
-    { name: "Zola", url: "https://www.zola.com/registry/evanandremy2027", note: "Our honeymoon, special dinners and the trips ahead" },
+    { name: "Zola", url: "https://www.zola.com/registry/evanandremy2027", note: "Honeymoon, dinners and trips" },
   ] as { name: string; url: string; note?: string }[],
   /** The note at the top of the Registry tab. */
   registryNote:

@@ -1,3 +1,4 @@
+import Lines from "@/components/Lines";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/content/site";
@@ -37,7 +38,7 @@ export default function Invite() {
             {names.second}
           </h1>
           <div className="inv-rule" aria-hidden="true" />
-          <p className="inv-request">{inv.request}</p>
+          <p className="inv-request"><Lines text={inv.request} /></p>
           <p className="inv-when">
             {inv.date}
             <br />
@@ -48,7 +49,7 @@ export default function Invite() {
             <br />
             {inv.city}
           </p>
-          <p className="inv-reception">{inv.reception}</p>
+          <p className="inv-reception"><Lines text={inv.reception} /></p>
           <p className="inv-attire">Formal attire · Adults only</p>
         </div>
         <a className="inv-next" href="#reply">
@@ -81,13 +82,13 @@ export default function Invite() {
             <div>
               <span className="eyebrow">{ceremony.label} · {ceremony.time}</span>
               <h3>{ceremony.name}</h3>
-              <address>{ceremony.street}, {ceremony.city}, {ceremony.region} {ceremony.zip}</address>
+              <address>{ceremony.street}<br />{ceremony.city}, {ceremony.region} {ceremony.zip}</address>
               <MapLinks place={ceremony} />
             </div>
             <div>
               <span className="eyebrow">{reception.label} · To follow</span>
               <h3>{reception.name}</h3>
-              <address>{reception.street}, {reception.city}, {reception.region} {reception.zip}</address>
+              <address>{reception.street}<br />{reception.city}, {reception.region} {reception.zip}</address>
               <MapLinks place={reception} />
             </div>
           </div>
@@ -97,7 +98,7 @@ export default function Invite() {
 
       <section className="inv-site">
         <div className="wrap">
-          <p>Travel, parking, the registry, what to wear and more are on our wedding website.</p>
+          <p>Travel, parking and the registry:</p>
           <Link className="btn" href="/">Visit our wedding website</Link>
         </div>
       </section>

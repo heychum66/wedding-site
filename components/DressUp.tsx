@@ -8,14 +8,14 @@ type Piece = { k: string; b: string; small: string };
 
 const PIECES: Record<Who, Piece[]> = {
   him: [
-    { k: "shirt", b: "Shirt & tie", small: "A pressed dress shirt with a necktie or bow tie." },
-    { k: "suit", b: "Suit", small: "Navy, charcoal, black, or another dark tone." },
-    { k: "shoes", b: "Dress shoes", small: "Polished leather, please. No sneakers." },
+    { k: "shirt", b: "Shirt & tie", small: "Dress shirt with a tie or bow tie." },
+    { k: "suit", b: "Suit", small: "Navy, charcoal or black." },
+    { k: "shoes", b: "Dress shoes", small: "Polished leather. No sneakers." },
   ],
   her: [
-    { k: "dress", b: "Dress", small: "Below the knee: midi, tea-length or floor-length. An elegant jumpsuit or dressy separates work too." },
-    { k: "heels", b: "Dress shoes", small: "Heels, block heels or elegant flats." },
-    { k: "jewelry", b: "Jewelry", small: "Bring out the good stuff. It's the night for it." },
+    { k: "dress", b: "Dress", small: "Below the knee, or an elegant jumpsuit." },
+    { k: "heels", b: "Dress shoes", small: "Heels or elegant flats." },
+    { k: "jewelry", b: "Jewelry", small: "Bring out the good stuff." },
   ],
 };
 const WHO: Who[] = ["him", "her"];
@@ -129,7 +129,7 @@ export default function DressUp() {
     <>
       <p className="no-white">
         <span>One rule</span>
-        Please do not wear white&hellip; or else.
+        Please do not wear white&hellip;<br />or else.
       </p>
       <div className="dress-switch" role="tablist" aria-label="Outfit">
         {WHO.map((w) => (
