@@ -52,7 +52,7 @@ export function confirmationEmail(
       : []),
     `Need to change something? You can update your reply ${deadline}:`,
     link,
-    ...(opts.website ? ["", "Travel, parking and the registry:", opts.website] : []),
+    ...(opts.website ? ["", "Parking, attire and the registry:", opts.website] : []),
   ].join("\n");
 
   const serif = "'Playfair Display','Times New Roman',Times,serif;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1";
@@ -93,7 +93,7 @@ ${
 <p style="margin:14px 0 0;font-family:${sans};font-size:13px;color:rgba(250,246,236,.65);${one}">You can update it ${esc(deadline)}.</p>
 ${
   opts.website
-    ? `<p style="margin:30px 0 0;font-family:${sans};font-size:14px;color:rgba(250,246,236,.8);${one}">Travel, parking and the registry:</p>
+    ? `<p style="margin:30px 0 0;font-family:${sans};font-size:14px;color:rgba(250,246,236,.8);${one}">Parking, attire and the registry:</p>
 <p style="margin:12px 0 0"><a href="${esc(opts.website)}" style="display:inline-block;background:#D9BC74;color:#0B1A33;text-decoration:none;padding:14px 22px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:2px;text-transform:uppercase;${one}">Visit our wedding website</a></p>`
     : ""
 }

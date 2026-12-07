@@ -98,7 +98,7 @@ export default function Invite() {
 
       <section className="inv-site">
         <div className="wrap">
-          <p>Travel, parking and the registry:</p>
+          <p>Parking, attire and the registry:</p>
           <Link className="btn" href="/">Visit our wedding website</Link>
         </div>
       </section>

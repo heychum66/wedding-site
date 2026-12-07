@@ -8,7 +8,6 @@ export const TABS = [
   { href: "/", label: "Home" },
   { href: "/the-day", label: "The Day" },
   { href: "/attire", label: "Attire" },
-  { href: "/travel", label: "Travel" },
   { href: "/registry", label: "Registry" },
   { href: "/faq", label: "FAQ" },
 ] as const;
