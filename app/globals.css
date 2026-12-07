@@ -663,3 +663,9 @@ body{margin:0}
   .stops .venue .row>div:last-child{display:contents}
   .stops .venue .row span{grid-column:1/-1}
 }
+
+/* Add to calendar: the menu always opens on midnight blue, so it reads on the dark hero and invite. */
+.cal-menu,.inv .cal-menu{background:#13284B;border:1px solid rgba(217,188,116,.6);box-shadow:0 24px 50px -24px rgba(0,0,0,.6)}
+.cal-menu a,.inv .cal-menu a{color:#FAF6EC}
+.cal-menu li+li a{border-top-color:rgba(217,188,116,.3)}
+.cal-menu a:hover,.cal-menu a:focus-visible,.inv .cal-menu a:hover,.inv .cal-menu a:focus-visible{background:rgba(217,188,116,.16);color:#E3C77A}
