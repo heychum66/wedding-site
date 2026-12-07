@@ -261,8 +261,10 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
       </div>
       {guest && !greet && (
         <p className="seat-note">
-          {guest.party_size === 1 ? "We've saved a seat for you." : `We've saved ${guest.party_size} seats for your party.`}{" "}
-          It&apos;s an adults-only celebration.
+          <span className="line">
+            {guest.party_size === 1 ? "We've saved a seat for you." : `We've saved ${guest.party_size} seats for your party.`}
+          </span>
+          <span className="line">It&apos;s an adults-only celebration.</span>
         </p>
       )}
       <fieldset className="f">
