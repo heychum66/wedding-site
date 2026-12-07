@@ -129,7 +129,8 @@ async function saveAndLog(action: string, data: RsvpInput, guest: GuestRow | nul
  */
 function confirm(req: Request, row: RsvpRow, guest: GuestRow | null, changed: boolean) {
   if (!emailEnabled() || !row.email) return;
-  const link = guest ? inviteUrl(siteUrl(req), guest.invite_token) : `${siteUrl(req)}/rsvp`;
+  const website = siteUrl(req);
+  const link = guest ? inviteUrl(website, guest.invite_token) : `${website}/rsvp`;
   after(async () => {
     try {
       const s = await getSettings();
@@ -137,6 +138,7 @@ function confirm(req: Request, row: RsvpRow, guest: GuestRow | null, changed: bo
       const to = s.test_mode ? s.test_email! : row.email!;
       await sendConfirmationEmail(to, row, link, changed, {
         firstName: guest?.first_name,
+        website,
         testFor: s.test_mode ? row.email! : undefined,
       });
     } catch (err) {

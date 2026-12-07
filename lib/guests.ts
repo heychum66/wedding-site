@@ -149,7 +149,7 @@ export async function sendConfirmationEmail(
   r: Confirmed,
   link: string,
   changed: boolean,
-  opts: { firstName?: string | null; testFor?: string } = {},
+  opts: { firstName?: string | null; testFor?: string; website?: string } = {},
 ) {
   const testFor = opts.testFor;
   const { names, invitation: inv, reception } = site;
@@ -182,6 +182,7 @@ export async function sendConfirmationEmail(
       : []),
     `Need to change something? You can update your reply ${deadline}:`,
     link,
+    ...(opts.website ? ["", "Travel, parking, attire and the registry are on our wedding website:", opts.website] : []),
   ].join("\n");
 
   const serif = "'Playfair Display','Times New Roman',Times,serif;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1";
@@ -214,6 +215,12 @@ ${
 </td></tr></table></td></tr></table>
 <p style="margin:26px 0 0"><a href="${esc(link)}" style="display:inline-block;border:1px solid #D9BC74;color:#E3C77A;text-decoration:none;padding:14px 28px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:3px;text-transform:uppercase">Change my reply</a></p>
 <p style="margin:14px 0 0;font-family:${sans};font-size:13px;color:rgba(250,246,236,.65)">You can update it ${esc(deadline)}.</p>
+${
+  opts.website
+    ? `<p style="margin:30px 0 0;font-family:${sans};font-size:14px;line-height:1.5;color:rgba(250,246,236,.8)">Travel, parking, attire and the registry are on our wedding website.</p>
+<p style="margin:14px 0 0"><a href="${esc(opts.website)}" style="display:inline-block;background:#D9BC74;color:#0B1A33;text-decoration:none;padding:14px 28px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:3px;text-transform:uppercase">Visit our wedding website</a></p>`
+    : ""
+}
 </td></tr></table></body></html>`;
 
   const subject = changed ? `Your RSVP is updated: ${names.first} & ${names.second}` : `We got your RSVP: ${names.first} & ${names.second}`;
