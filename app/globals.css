@@ -638,3 +638,31 @@ body{margin:0}
 }
 .admin details.hint summary{cursor:pointer;color:var(--gold);font-size:.9rem;list-style-position:inside}
 .admin details.hint[open] summary{margin-bottom:8px}
+
+/* One thought, one line: short lines (names, dates, places, labels, buttons) never wrap on a
+   phone. Lines meant to break do so on purpose (<Lines> / <br>), and things shrink a touch instead. */
+.line{display:block;white-space:nowrap}
+.eyebrow,footer p,.btn,.venue address,.sched .row b,.sched .row span,
+.inv-when,.inv-where,.inv-attire,.inv-next,.inv-stops h3,.inv-stops address,.plist small,.plist b,
+.registries p,.rsvp .pitch .fine,.no-white,.datebox{white-space:nowrap}
+.stops>li{min-width:0}
+@media (max-width:900px){.venue h3,.stops .between p{white-space:nowrap}}
+.hero .lead,.inv-request{max-width:none}
+@media (max-width:430px){
+  .eyebrow,.no-white span{letter-spacing:.2em}
+  footer p{font-size:.68rem;letter-spacing:.16em}
+  .btn{letter-spacing:.18em;padding-inline:20px}
+  .stops .venue > .eyebrow{padding-inline:0;letter-spacing:.18em}
+  .venue h3,.stops .venue h3{font-size:min(2rem,6.1vw)}
+  .registries p{font-size:min(1rem,4.6vw)}
+  .inv-stops h3{font-size:min(1.6rem,6.4vw)}
+  .hero .lead{font-size:min(1.2rem,5.2vw)}
+  .inv-request{font-size:min(1.05rem,4.7vw)}
+  .inv-when{font-size:min(1.15rem,5.4vw)}
+  .inv-where{font-size:min(.8rem,3.5vw);letter-spacing:.08em}
+  .inv-attire{letter-spacing:.2em}
+  .inv-next{letter-spacing:.2em}
+  .no-white{font-size:min(1.7rem,7.2vw)}
+  .datebox{font-size:min(1.7rem,6.6vw)}
+  .datebox small{letter-spacing:.2em}
+}

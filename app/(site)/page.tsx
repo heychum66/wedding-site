@@ -3,6 +3,7 @@ import { googleCalendarUrl, outlookCalendarUrl } from "@/lib/calendar";
 import AddToCalendar from "@/components/AddToCalendar";
 import Countdown from "@/components/Countdown";
 import HeroShell from "@/components/HeroShell";
+import Lines from "@/components/Lines";
 import InviteRedirect from "@/components/InviteRedirect";
 import Names from "@/components/Names";
 import Spray from "@/components/Spray";
@@ -29,7 +30,7 @@ export default function Home() {
         <div className="wrap">
           <Names first={names.first} second={names.second} />
           <div className="rule"><i /></div>
-          <p className="lead">{inv.request}</p>
+          <p className="lead"><Lines text={inv.request} /></p>
           <div className="datebox">
             {inv.date}<small><span>{inv.time}</span><i> · </i><span>{inv.city}</span></small>
           </div>
