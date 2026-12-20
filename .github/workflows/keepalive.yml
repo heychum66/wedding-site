@@ -1,0 +1,11 @@
+# Backup for the Vercel cron: pings the site every 2 days so Supabase's free plan never pauses the database.
+name: Keep database awake
+on:
+  schedule:
+    - cron: "41 9 */2 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 3 --retry-delay 20 "https://wedding-site-flax-sigma.vercel.app/api/keepalive?from=github"
