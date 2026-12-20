@@ -45,8 +45,8 @@ export default function AdminTestMode({ settings }: { settings: Settings }) {
         <span className="testmode-pill">{on ? "Test mode is on" : "Live: sending to guests"}</span>
         <p>
           {on
-            ? "Nothing goes to guests. Invite and RSVP confirmation emails go to your email."
-            : "Invite and confirmation emails go to the guests themselves."}
+            ? "Nothing goes to guests. RSVP confirmation emails go to your email."
+            : "RSVP confirmation emails go to the guests themselves."}
         </p>
       </div>
       {on ? (
