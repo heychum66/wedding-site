@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "RSVP · Evan & Remy" };
 
 const by = site.rsvpDeadlineLabel.replace(/^By/, "by");
 
-/** No form here: every reply comes from a guest's own invitation (link, QR sticker or mail-back card). */
+/** No form here: every reply comes from a guest's own invitation (QR code or mail-back card). */
 export default function RsvpPage() {
   return (
     <section className="s rsvp-sec" id="rsvp">
@@ -18,10 +18,6 @@ export default function RsvpPage() {
         <SectionHead eyebrow={site.rsvpDeadlineLabel}>Kindly reply</SectionHead>
         <ReplyHelp />
         <ol className="ways">
-          <li>
-            <span className="eyebrow">By text or email</span>
-            <p>Tap the link we sent you.</p>
-          </li>
           <li>
             <span className="eyebrow">From your invitation</span>
             <p>Scan the code on your card.</p>
