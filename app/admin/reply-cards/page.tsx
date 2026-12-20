@@ -15,18 +15,25 @@ function Card() {
       <p className="rc-names">
         {site.names.first} &amp; {site.names.second}
       </p>
+      <div className="rc-line">
+        <span>Name</span>
+      </div>
+      {/* You fill in the code and seats before mailing; the guest fills in how many are coming. */}
       <div className="rc-row">
         <div className="rc-line">
-          <span>Name</span>
+          <span>Code</span>
         </div>
         <div className="rc-line">
-          <span>Code</span>
+          <span>Seats reserved</span>
         </div>
       </div>
       <p className="rc-choice">
         <span>&#9675; Joyfully accepts</span>
         <span>&#9675; Regretfully declines</span>
       </p>
+      <div className="rc-line rc-attend">
+        <span>Number attending</span>
+      </div>
       <p className="rc-label">For each guest, write their name and circle a dinner</p>
       {Array.from({ length: site.maxPartySize }, (_, i) => (
         <div className="rc-guest" key={i}>
@@ -55,6 +62,7 @@ export default function ReplyCards() {
         <p>
           <span className="line">Four A2 cards (4.25 × 5.5 in) per Letter sheet. Cut along the dotted lines.</span>
           <span className="line">Every card is the same, so print as many sheets as you need.</span>
+          <span className="line">Before mailing, write each guest&apos;s code and seats reserved on their card.</span>
           <span className="line">When one comes back, use Record reply card on that guest in the admin page.</span>
         </p>
         <p className="sticker-acts">

@@ -19,7 +19,7 @@ export function confirmationEmail(
   r: Confirmed,
   link: string,
   changed: boolean,
-  opts: { firstName?: string | null; website?: string } = {},
+  opts: { firstName?: string | null; website?: string; seats?: number } = {},
 ) {
   const { names, invitation: inv, reception } = site;
   // The guest list knows the real first name ("Uncle Jimmy"); otherwise the first word they typed.
@@ -28,6 +28,8 @@ export function confirmationEmail(
   const lines: [string, string][] = r.attending
     ? ps.map((p) => [p.label, [p.meal, p.allergies && `Allergies: ${p.allergies}`].filter(Boolean).join(" · ")])
     : [];
+  // "2 of 3 seats filled", so the party size is never in doubt. Only for invitations with more than one seat.
+  const filled = r.attending && opts.seats && opts.seats > 1 ? `${r.party_size} of ${opts.seats} seats filled` : "";
   const deadline = site.rsvpDeadlineLabel.replace(/^By/, "by");
   const headline = r.attending ? "You're on the list" : "We'll miss you";
   // Two short lines, each one thought, so neither wraps on a phone.
@@ -41,6 +43,7 @@ export function confirmationEmail(
     "",
     ...(r.attending
       ? [
+          ...(filled ? [filled, ""] : []),
           ...lines.map(([who, what]) => `${who}: ${what}`),
           "",
           `${inv.date}`,
@@ -80,7 +83,8 @@ export function confirmationEmail(
 <h1 style="margin:16px 0 0;font-family:${serif};font-weight:400;font-size:30px;line-height:1.2;color:#E3C77A;${one}">${headline}</h1>
 <div style="width:70px;height:1px;background:#C9A54C;margin:20px auto"></div>
 <p style="margin:0;font-family:${serif};font-style:italic;font-size:16px;line-height:1.6;color:#FAF6EC">${esc(thanks)}<br><span style="${one}">${esc(after)}</span></p>
-${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:380px;margin:24px auto 0">${rows}</table>` : ""}
+${filled ? `<p style="margin:24px 0 0;${caps};font-size:11px;color:#E3C77A;${one}">${filled}</p>` : ""}
+${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:380px;margin:${filled ? 10 : 24}px auto 0">${rows}</table>` : ""}
 ${
   r.attending
     ? `<p style="margin:26px 0 0;font-family:${serif};font-size:17px;line-height:1.5;color:#FAF6EC"><span style="${one}">${esc(inv.date)}</span><br>${esc(site.ceremony.time)}</p>

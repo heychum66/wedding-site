@@ -65,6 +65,7 @@ export function confirm(req: Request, row: RsvpRow, guest: GuestRow | null, chan
       await sendConfirmationEmail(to, row, link, changed, {
         firstName: guest?.first_name,
         website,
+        seats: guest?.party_size,
         testFor: s.test_mode ? row.email! : undefined,
       });
     } catch (err) {

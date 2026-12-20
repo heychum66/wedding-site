@@ -26,7 +26,6 @@ async function Recorder({ searchParams }: { searchParams: Promise<{ i?: string }
       <h2 className="inv-h" style={{ textAlign: "left", margin: "8px 0 6px" }}>{guest.name}</h2>
       <p className="fine" style={{ marginTop: 0 }}>
         <span className="line">Copy what they wrote on the card.</span>
-        <span className="line">{guest.party_size === 1 ? "1 seat" : `${guest.party_size} seats`} on this invitation.</span>
       </p>
       <Rsvp
         meals={site.meals}
@@ -34,7 +33,6 @@ async function Recorder({ searchParams }: { searchParams: Promise<{ i?: string }
         deadline={site.rsvpDeadline}
         requireContact={false}
         dateLabel={dateShort}
-        greet={false}
         admin
       />
       <p style={{ marginTop: 28 }}>

@@ -426,9 +426,6 @@ body{margin:0}
 .admin .del.go{border-color:var(--btn-bg);color:var(--btn-bg)}
 .admin .del.go:hover{background:var(--btn-bg);color:var(--btn-fg)}
 .pill.w{border:1px dashed var(--line);color:var(--ink-soft)}
-.invite-hi{margin-bottom:28px}
-.invite-hi h3{font:italic 400 2.4rem/1.05 var(--display);color:var(--gold);margin:10px 0 8px}
-.invite-hi p{margin:0;color:var(--ink-soft)}
 .admin .gform{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 24px;border:1px solid var(--line);padding:24px;margin:8px 0 26px;background:rgba(217,188,116,.05)}
 .admin .gform h4{grid-column:1/-1;margin:0;font:italic 400 1.5rem/1 var(--display);color:var(--gold)}
 .admin .gform select:disabled{opacity:.45}
@@ -535,7 +532,6 @@ body{margin:0}
 .inv-when{margin:22px 0 0;font:400 clamp(1.15rem,3.6vw,1.3rem)/1.55 var(--display);color:#EFE3C2}
 .inv-where{margin:20px 0 0;font:500 .8rem/1.9 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#E3C77A}
 .inv-reception{margin:18px 0 0;font:italic 400 clamp(1rem,3.2vw,1.12rem)/1.45 var(--display);color:#EFE3C2}
-.seat-note{margin:0;font-size:.98rem;color:var(--ink-soft)}
 .inv-attire{margin:26px 0 0;font:500 .72rem var(--body);letter-spacing:.32em;text-transform:uppercase;color:#C9A54C}
 .inv-next{display:grid;justify-items:center;gap:6px;color:var(--ink-soft);text-decoration:none;font:500 .74rem var(--body);letter-spacing:.28em;text-transform:uppercase}
 .inv-next span{font-size:1.1rem;color:var(--gold);animation:bob .9s ease-in-out infinite alternate}
@@ -713,7 +709,8 @@ body{margin:0}
 .rcard{box-sizing:border-box;outline:1px dashed #cdbf98;outline-offset:-.5px;padding:.45in .42in .34in;display:flex;flex-direction:column;color:#0B1A33;font:400 9pt var(--body)}
 .rc-eyebrow{margin:0;text-align:center;font:600 7.5pt var(--body);letter-spacing:.22em;text-transform:uppercase;color:#9A7A2E}
 .rc-names{margin:8px 0 22px;text-align:center;font:italic 400 24pt/1 var(--display)}
-.rc-row{display:flex;gap:18px}.rc-row .rc-line:first-child{flex:1}.rc-row .rc-line:last-child{width:1.25in}
+.rc-row{display:flex;gap:18px}.rc-row .rc-line{flex:1}
+.rc-attend{width:2.1in;margin-top:-6px}
 .rc-line{display:flex;align-items:flex-end;gap:8px;margin:0 0 16px}
 .rc-line span{font:600 7pt var(--body);letter-spacing:.18em;text-transform:uppercase;color:#9A7A2E;white-space:nowrap}
 .rc-line::after{content:"";flex:1;border-bottom:1px solid #0B1A33;height:18px}
@@ -728,3 +725,14 @@ body{margin:0}
 @media print{.rcards{box-shadow:none;margin-top:0}.print-page{background:#fff}html,body{background:#fff!important}}
 .admin td.c-code{font-weight:600;letter-spacing:.12em;white-space:nowrap}
 .admin td[data-label=Phone]{white-space:nowrap}
+/* Invitation reply: the reserved seat count comes first, big enough that nobody misses it. */
+.seats-hero{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 auto 30px;padding:20px 18px;border:1px solid var(--line);border-width:1px 0;max-width:420px}
+.seats-num{font:400 4.6rem/1 var(--display);color:var(--gold)}
+.seats-hero p{margin:0;color:var(--ink);font-size:1.05rem}
+.seats-what{font:italic 400 1.6rem/1.15 var(--display);color:var(--ink)}
+.seats-fine{margin-top:4px;font:500 .72rem var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft)}
+.person.off{opacity:.62}
+.person .choice{margin-top:0}
+select.unpicked{color:var(--ink-soft);font-style:italic}
+.f select.unpicked option{font-style:normal;color:var(--ink)}
+.done-count{margin:0;font:500 .8rem var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
