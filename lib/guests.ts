@@ -90,60 +90,6 @@ export const inviteUrl = (base: string, token: string) => `${base}/invite?i=${to
  */
 export const emailEnabled = () => Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-/** `testFor`: test mode is on, so this goes to the couple's test inbox instead of this address. */
-export async function sendInviteEmail(to: string, guest: GuestRow, link: string, testFor?: string) {
-  // Same card, same words, same order as the invitation page at /invite.
-  const { names, invitation: inv } = site;
-  const couple = `${names.first} & ${names.second}`;
-  const dear = guest.first_name || guest.name;
-  const seats = guest.party_size === 1 ? "We've saved a seat for you." : `We've saved ${guest.party_size} seats for your party.`;
-  const reply = `Kindly reply ${site.rsvpDeadlineLabel.replace(/^By/, "by")}`;
-  const text = [
-    `Dear ${dear},`,
-    "",
-    couple,
-    inv.request,
-    "",
-    inv.date,
-    inv.time,
-    inv.place,
-    inv.city,
-    "",
-    inv.reception,
-    "Formal attire · Adults only",
-    "",
-    seats,
-    `${reply}:`,
-    link,
-  ].join("\n");
-  // Times before Georgia: Georgia's numbers dip below the line, and the invite uses straight ones.
-  const serif = "'Playfair Display','Times New Roman',Times,serif;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1";
-  const sans = "'Hanken Grotesk','Helvetica Neue',Arial,sans-serif";
-  const caps = `font-family:${sans};font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#E3C77A`;
-  const html = `<!doctype html><html><head><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Hanken+Grotesk:wght@500&display=swap" rel="stylesheet"></head>
-<body style="margin:0;background:#0B1A33;color:#FAF6EC">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="background:#0B1A33"><tr><td align="center" style="padding:36px 14px">
-<p style="margin:0 0 22px;font-family:${serif};font-style:italic;font-size:22px;color:#E3C77A">Dear ${esc(dear)},</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1A33" style="max-width:520px;background:#0B1A33;border:1px solid #C9A54C"><tr><td style="padding:8px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid rgba(201,165,76,.45)"><tr><td align="center" style="padding:46px 26px 42px">
-<h1 style="margin:0;font-family:${serif};font-weight:400;font-size:52px;line-height:1.05;color:#E3C77A">${esc(names.first)}<br><i style="font-size:30px">&amp;</i><br>${esc(names.second)}</h1>
-<div style="width:70px;height:1px;background:#C9A54C;margin:26px auto"></div>
-<p style="margin:0 auto;max-width:330px;font-family:${serif};font-style:italic;font-size:19px;line-height:1.45;color:#FAF6EC">${esc(inv.request)}</p>
-<p style="margin:24px 0 0;font-family:${serif};font-size:21px;line-height:1.4;color:#FAF6EC">${esc(inv.date)}<br>${esc(inv.time)}</p>
-<p style="margin:20px 0 0;line-height:2;${caps}">${esc(inv.place)}<br>${esc(inv.city)}</p>
-<p style="margin:20px 0 0;font-family:${serif};font-style:italic;font-size:18px;color:#FAF6EC">${esc(inv.reception)}</p>
-<p style="margin:24px 0 0;${caps};font-size:11px;color:#C9A54C">Formal attire &middot; Adults only</p>
-</td></tr></table></td></tr></table>
-<p style="margin:28px 0 0;font-family:${sans};font-size:15px;color:rgba(250,246,236,.8)">${esc(seats)}</p>
-<p style="margin:18px 0 0"><a href="${esc(link)}" style="display:inline-block;background:#D9BC74;color:#0B1A33;text-decoration:none;padding:15px 34px;font-family:${sans};font-weight:bold;font-size:12px;letter-spacing:3px;text-transform:uppercase">RSVP</a></p>
-<p style="margin:16px 0 0;${caps};font-size:11px;color:rgba(250,246,236,.7)">${esc(reply)}</p>
-</td></tr></table></body></html>`;
-
-  await send(to, `You're invited: ${couple}`, text, html, testFor);
-}
 
 /** Sends from the couple's Gmail. `testFor` marks a test-mode copy with who it would have gone to. */
 async function send(to: string, subject: string, text: string, html: string, testFor?: string) {
@@ -162,7 +108,6 @@ async function send(to: string, subject: string, text: string, html: string, tes
   });
 }
 
-/** Sends the confirmation (see lib/confirmation.ts) after every save, so a changed reply gets a fresh copy. */
 export async function sendConfirmationEmail(
   to: string,
   r: Confirmed,

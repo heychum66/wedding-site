@@ -17,7 +17,6 @@ export type GuestListRow = {
   plus_one: boolean | null;
   plus_one_name: string | null;
   side: string | null;
-  emailed_at: string | null;
   attending: boolean | null;
   replied_party: number | null;
 };
@@ -43,23 +42,16 @@ type Filter = "all" | "waiting" | "replied";
 const noSubscribe = () => () => {};
 const browserOrigin = () => process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
 
-const when = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 export default function AdminGuests({
   guests,
   couple,
-  test,
   maxExtra,
-  canEmail,
 }: {
   guests: GuestListRow[];
   couple: { first: string; second: string };
-  /** Test mode: invite emails go to this address instead of the guest's (null means none set yet). */
-  test: { on: boolean; email: string | null };
   /** Most people one guest may bring along. */
   maxExtra: number;
-  /** Whether the site can send email (Gmail is set up). */
-  canEmail: boolean;
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -173,27 +165,6 @@ export default function AdminGuests({
     value: draft[k],
     onChange: (e: ChangeEvent<HTMLInputElement>) => setDraft((d) => ({ ...d, [k]: e.target.value })),
   });
-
-  const [mailing, setMailing] = useState<string | null>(null);
-  async function emailInvite(g: GuestListRow) {
-    setMailing(g.id);
-    setStatus({ text: `Emailing ${g.name}…`, err: false });
-    try {
-      const res = await fetch(`/api/admin/guests/${g.id}/email`, { method: "POST" });
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setStatus({ text: d.error ?? "That email didn't send. Try again.", err: true });
-        return;
-      }
-      // A test email didn't reach the guest, so it doesn't count as invited.
-      if (!test.on) setRows((rs) => rs.map((r) => (r.id === g.id ? { ...r, emailed_at: d.emailed_at } : r)));
-      setStatus({ text: test.on ? `Sent ${g.name}'s invitation to your test inbox.` : `Emailed ${g.name}'s invitation to ${d.to}.`, err: false });
-    } catch {
-      setStatus({ text: "That email didn't send. Check your connection and try again.", err: true });
-    } finally {
-      setMailing(null);
-    }
-  }
 
   async function copy(g: GuestListRow, what: "link") {
     try {
@@ -346,16 +317,15 @@ export default function AdminGuests({
               <th>Phone</th>
               <th>Can bring</th>
               <th>Reply</th>
-              <th>Emailed</th>
               <th><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
             {!rows.length && (
-              <tr><td colSpan={8} style={{ opacity: 0.7 }}>No one here yet. Add guests one at a time, or import your spreadsheet.</td></tr>
+              <tr><td colSpan={7} style={{ opacity: 0.7 }}>No one here yet. Add guests one at a time, or import your spreadsheet.</td></tr>
             )}
             {rows.length > 0 && !shown.length && (
-              <tr><td colSpan={8} style={{ opacity: 0.7 }}>Nobody in this group.</td></tr>
+              <tr><td colSpan={7} style={{ opacity: 0.7 }}>Nobody in this group.</td></tr>
             )}
             {shown.map((g) => (
               <tr key={g.id}>
@@ -384,16 +354,8 @@ export default function AdminGuests({
                     <span className={"pill " + (g.attending ? "y" : "n")}>{g.attending ? `Yes · ${g.replied_party}` : "No"}</span>
                   )}
                 </td>
-                <td data-label="Emailed" style={{ whiteSpace: "nowrap" }}>
-                  {g.emailed_at ? when(g.emailed_at) : "–"}
-                </td>
                 <td className="c-acts">
                   <span className="acts">
-                    {canEmail && g.email && (
-                      <button className="del go" type="button" disabled={mailing === g.id || (test.on && !test.email)} onClick={() => emailInvite(g)} title={test.on && !test.email ? "Add your email in the test mode tab" : undefined}>
-                        {mailing === g.id ? "Sending…" : test.on ? "Email invite (to you)" : g.emailed_at ? "Email again" : "Email invite"}
-                      </button>
-                    )}
                     <a className="del" href={`/admin/reply?i=${g.invite_token}`}>
                       {g.attending == null ? "Record reply card" : "Edit reply"}
                     </a>

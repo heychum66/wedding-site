@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const lines = [
     [
       "First name", "Last name", "Phone", "Email", "Extra guests", "Bringing plus-one", "Guests with them", "Side",
-      "Seats", "Code", "Invite link", "Reply", "Coming", "Emailed",
+      "Seats", "Code", "Invite link", "Reply", "Coming",
     ],
     ...rows.map((g) => [
       g.first_name ?? (g.last_name ? "" : g.name),
@@ -37,7 +37,6 @@ export async function GET(req: Request) {
       inviteUrl(base, g.invite_token),
       g.attending == null ? "Not yet" : g.attending ? "Yes" : "No",
       g.attending ? g.replied_party : "",
-      g.emailed_at?.toISOString(),
     ]),
   ].map((row) => row.map(csvCell).join(","));
 
