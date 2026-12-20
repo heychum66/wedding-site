@@ -727,3 +727,4 @@ body{margin:0}
 @page cards{size:letter;margin:0}
 @media print{.rcards{box-shadow:none;margin-top:0}.print-page{background:#fff}html,body{background:#fff!important}}
 .admin td.c-code{font-weight:600;letter-spacing:.12em;white-space:nowrap}
+.admin td[data-label=Phone]{white-space:nowrap}
