@@ -91,7 +91,7 @@ export const site = {
   ] as { name: string; url: string; note?: string }[],
   /** The note at the top of the Registry tab. */
   registryNote:
-    "Real talk: between the two of us (and three cats), we already own way too much stuff. Our closets are begging you, no more things! If you'd like to give a gift, help us make memories instead: our honeymoon, a few fancy dinners, and the trips we keep talking about.",
+    "Between us (and our 3 cats), we already have everything we need under one roof. What we'd love most are memories: an adventure on our honeymoon, a dinner somewhere new, the trip we keep talking about. If you'd like to give a gift, give us an experience instead of a thing.",
 
 };
 
@@ -113,8 +113,8 @@ export const faq: Faq[] = [
   {
     q: "Is there a registry?",
     a: site.registries.length
-      ? "Yes, it's on the Registry tab. Honestly, you showing up is the gift."
-      : "Yes, it'll be on the Registry tab soon. Honestly, you showing up is the gift.",
+      ? "Yes, it's on the Registry tab. We're asking for experiences instead of things, and honestly, you showing up is the gift."
+      : "Yes, it'll be on the Registry tab soon. We're asking for experiences instead of things, and honestly, you showing up is the gift.",
     link: { href: "/registry", label: "Go to the registry" },
   },
   {
