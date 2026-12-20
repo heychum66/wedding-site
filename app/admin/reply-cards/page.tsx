@@ -15,8 +15,13 @@ function Card() {
       <p className="rc-names">
         {site.names.first} &amp; {site.names.second}
       </p>
-      <div className="rc-line">
-        <span>Name</span>
+      <div className="rc-row">
+        <div className="rc-line">
+          <span>Name</span>
+        </div>
+        <div className="rc-line">
+          <span>Code</span>
+        </div>
       </div>
       <p className="rc-choice">
         <span>&#9675; Joyfully accepts</span>
@@ -36,7 +41,7 @@ function Card() {
       <div className="rc-line">
         <span>A song that gets you dancing</span>
       </div>
-      <p className="rc-foot">Or scan the code on your invitation to reply online.</p>
+      <p className="rc-foot">Or scan the QR code on your invitation to reply online.</p>
     </div>
   );
 }

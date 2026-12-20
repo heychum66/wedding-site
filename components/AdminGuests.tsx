@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 export type GuestListRow = {
   id: string;
   invite_token: string;
+  pin: string;
   name: string;
   first_name: string | null;
   last_name: string | null;
@@ -246,7 +247,7 @@ export default function AdminGuests({
           </button>
           <a className="btn ghost" href={TEMPLATE} download="guest-list-template.csv">Download template</a>
           {rows.length > 0 &&<a className="btn ghost" href="/api/admin/guests.csv">Download with links</a>}
-          {rows.length > 0 && <a className="btn ghost" href="/admin/stickers" target="_blank">Print QR stickers</a>}
+          {rows.length > 0 && <a className="btn ghost" href="/admin/codes" target="_blank">Reply codes &amp; QR</a>}
           <a className="btn ghost" href="/admin/reply-cards" target="_blank">Print reply cards</a>
         </div>
       </div>
@@ -363,6 +364,7 @@ export default function AdminGuests({
           <thead>
             <tr>
               <th>Name</th>
+              <th>Code</th>
               <th>Side</th>
               <th>Phone</th>
               <th>Can bring</th>
@@ -373,14 +375,15 @@ export default function AdminGuests({
           </thead>
           <tbody>
             {!rows.length && (
-              <tr><td colSpan={7} style={{ opacity: 0.7 }}>No one here yet. Add guests one at a time, or import your spreadsheet.</td></tr>
+              <tr><td colSpan={8} style={{ opacity: 0.7 }}>No one here yet. Add guests one at a time, or import your spreadsheet.</td></tr>
             )}
             {rows.length > 0 && !shown.length && (
-              <tr><td colSpan={7} style={{ opacity: 0.7 }}>Nobody in this group.</td></tr>
+              <tr><td colSpan={8} style={{ opacity: 0.7 }}>Nobody in this group.</td></tr>
             )}
             {shown.map((g) => (
               <tr key={g.id}>
                 <td className="c-name"><b>{g.name}</b>{g.email && <small>{g.email}</small>}</td>
+                <td data-label="Code" className="c-code">{g.pin}</td>
                 <td data-label="Side">{g.side || "–"}</td>
                 <td data-label="Phone">{g.phone || "–"}</td>
                 <td data-label="Can bring">

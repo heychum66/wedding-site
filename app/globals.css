@@ -670,44 +670,50 @@ body{margin:0}
 .cal-menu li+li a{border-top-color:rgba(217,188,116,.3)}
 .cal-menu a:hover,.cal-menu a:focus-visible,.inv .cal-menu a:hover,.inv .cal-menu a:focus-visible{background:rgba(217,188,116,.16);color:#E3C77A}
 
-/* RSVP page: no form, just the three ways to reply. */
-.ways{list-style:none;margin:8px auto 0;padding:0;max-width:600px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;text-align:center}
-.ways li{border:1px solid var(--line);padding:26px 16px}
-.ways p{margin:12px 0 0;font:italic 400 1.25rem/1.35 var(--display);color:var(--ink);white-space:nowrap}
+/* RSVP page: the code from the paper invitation plus a last name opens the guest's own reply. */
+.find-lead{margin:6px auto 18px;text-align:center;font:italic 400 1.3rem var(--display);color:var(--ink)}
+.find{max-width:420px;margin:0 auto;padding:28px 24px 26px;border:1px solid var(--line);display:grid;grid-template-columns:7.5em 1fr;gap:20px 18px;text-align:left}
+.find label{display:block;min-width:0}
+.find .eyebrow{display:block;margin-bottom:4px}
+.find input{width:100%;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:8px 2px;font:400 1.4rem var(--display);border-radius:0}
+.find input[inputmode=numeric]{letter-spacing:.18em}
+.find input::placeholder{color:var(--ink-soft);opacity:.45}
+.find input:focus{outline:none;border-bottom-color:var(--gold)}
+.find .btn{grid-column:1/-1;justify-self:center}
+.find .btn:disabled{opacity:.5;cursor:default}
+.find-err{grid-column:1/-1;margin:0;text-align:center;color:var(--rose)}
+@media (max-width:380px){.find{grid-template-columns:1fr;padding:24px 18px}}
 .ways-note{margin:30px auto 0;text-align:center;color:var(--ink-soft)}
 .reply-back{max-width:820px;margin:0 auto 22px;text-align:center}
 .reply-back p{margin:0 0 12px;font:italic 400 1.35rem var(--display);color:var(--ink)}
-@media (max-width:760px){.ways{grid-template-columns:1fr;max-width:420px}}
 
-/* ===== Printables (admin): QR stickers and reply cards ===== */
+/* ===== Printables (admin): reply codes and reply cards ===== */
 .print-page{background:#fff;color:#0B1A33;min-height:100vh;padding:28px 16px}
 .print-page .btn{--btn-bg:#0B1A33;--btn-fg:#fff}
 .sticker-help{max-width:8.5in;margin:0 auto 24px}
 .sticker-help h2{font:400 2rem var(--display);margin:0 0 8px}
 .sticker-help p{color:#4a5568;margin:0 0 12px}
 .sticker-acts{display:flex;flex-wrap:wrap;gap:10px}
-/* 2-inch squares, 3 across and 4 down on Letter paper. Adjust the gaps here if a test print is off. */
-.stickers+.stickers{margin-top:24px}
-.stickers{--gap-x:.625in;--gap-y:.583in;--top:.625in;page:stickers;display:grid;grid-template-columns:repeat(3,2in);grid-auto-rows:2in;column-gap:var(--gap-x);row-gap:var(--gap-y);justify-content:center}
-.sticker{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:2in;height:2in;outline:1px dashed #d8cfb4;outline-offset:-1px;break-inside:avoid;text-align:center}
-.st-top{font:600 7.5pt var(--body);letter-spacing:.2em;text-transform:uppercase;color:#9A7A2E}
-.st-qr svg{display:block;width:1.2in;height:1.2in}
-.st-name{font:italic 400 9pt var(--display);max-width:1.8in;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@page stickers{size:letter;margin:0}
+/* Reply codes: the shared QR code, then a checklist of every guest's code for addressing envelopes. */
+.qr-block{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 28px}
+.qr-big svg{display:block;width:180px;height:180px}
+.code-list{width:100%;max-width:6.5in;margin:0 auto;border-collapse:collapse;font:400 11pt var(--body)}
+.code-list th{text-align:left;font:600 8pt var(--body);letter-spacing:.16em;text-transform:uppercase;color:#9A7A2E;padding:0 8px 6px;border-bottom:1px solid #0B1A33}
+.code-list td{padding:7px 8px;border-bottom:1px solid #e6dcc3}
+.code-list tr{break-inside:avoid}
+.cl-code{font:600 13pt var(--body);letter-spacing:.14em}
+.cl-box{width:1em;font-size:14pt;color:#9A7A2E}
 @media print{
   .no-print{display:none!important}
   .print-page{padding:0;min-height:0}
-  .stickers{padding-top:var(--top)}
-  .sticker{outline:0}
-  .stickers{break-after:page;height:11in;box-sizing:border-box}
-  .stickers:last-of-type{break-after:auto}
-  .stickers+.stickers{margin-top:0}
+  .code-list{margin-top:.5in}
 }
 /* Reply cards: four A2 cards on one Letter sheet. */
 .rcards{page:cards;display:grid;grid-template-columns:repeat(2,4.25in);grid-template-rows:repeat(2,5.5in);justify-content:center;width:8.5in;margin:0 auto;box-shadow:0 0 0 1px #e6dcc3}
 .rcard{box-sizing:border-box;outline:1px dashed #cdbf98;outline-offset:-.5px;padding:.45in .42in .34in;display:flex;flex-direction:column;color:#0B1A33;font:400 9pt var(--body)}
 .rc-eyebrow{margin:0;text-align:center;font:600 7.5pt var(--body);letter-spacing:.22em;text-transform:uppercase;color:#9A7A2E}
 .rc-names{margin:8px 0 22px;text-align:center;font:italic 400 24pt/1 var(--display)}
+.rc-row{display:flex;gap:18px}.rc-row .rc-line:first-child{flex:1}.rc-row .rc-line:last-child{width:1.25in}
 .rc-line{display:flex;align-items:flex-end;gap:8px;margin:0 0 16px}
 .rc-line span{font:600 7pt var(--body);letter-spacing:.18em;text-transform:uppercase;color:#9A7A2E;white-space:nowrap}
 .rc-line::after{content:"";flex:1;border-bottom:1px solid #0B1A33;height:18px}
@@ -720,3 +726,4 @@ body{margin:0}
 .rc-foot{margin:auto 0 0;text-align:center;font:italic 400 8.5pt var(--display);color:#4a5568;white-space:nowrap}
 @page cards{size:letter;margin:0}
 @media print{.rcards{box-shadow:none;margin-top:0}.print-page{background:#fff}html,body{background:#fff!important}}
+.admin td.c-code{font-weight:600;letter-spacing:.12em;white-space:nowrap}

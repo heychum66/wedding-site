@@ -91,3 +91,19 @@ alter table app_settings enable row level security;
 -- One row per scheduler that pings /api/keepalive (Vercel cron, GitHub Actions), so you can see it's running.
 create table if not exists keepalive (source text primary key, pinged_at timestamptz not null default now(), count int not null default 1);
 alter table keepalive enable row level security;
+
+-- The 4-digit code written on each paper invitation. Typed on /rsvp with a last name to open the guest's reply.
+create or replace function new_guest_pin() returns text language plpgsql volatile as $$
+declare p text;
+begin
+  loop
+    p := (1000 + floor(random() * 9000))::int::text;
+    exit when not exists (select 1 from guests where pin = p);
+  end loop;
+  return p;
+end $$;
+alter table guests add column if not exists pin text;
+update guests set pin = new_guest_pin() where pin is null;
+alter table guests alter column pin set default new_guest_pin();
+alter table guests alter column pin set not null;
+create unique index if not exists guests_pin_key on guests (pin);

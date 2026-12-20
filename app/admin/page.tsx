@@ -35,6 +35,7 @@ async function GuestList() {
   const invites: GuestListRow[] = guests.map((g) => ({
     id: g.id,
     invite_token: g.invite_token,
+    pin: g.pin,
     name: g.name,
     first_name: g.first_name,
     last_name: g.last_name,
