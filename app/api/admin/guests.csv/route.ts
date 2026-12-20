@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const lines = [
     [
       "First name", "Last name", "Phone", "Email", "Extra guests", "Bringing plus-one", "Guests with them", "Side",
-      "Seats", "Invite link", "Reply", "Coming", "Texted",
+      "Seats", "Code", "Invite link", "Reply", "Coming", "Texted",
     ],
     ...rows.map((g) => [
       g.first_name ?? (g.last_name ? "" : g.name),
@@ -33,6 +33,7 @@ export async function GET(req: Request) {
       g.plus_one_name,
       g.side,
       g.party_size,
+      g.pin,
       inviteUrl(base, g.invite_token),
       g.attending == null ? "Not yet" : g.attending ? "Yes" : "No",
       g.attending ? g.replied_party : "",

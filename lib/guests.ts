@@ -15,6 +15,30 @@ export async function guestByToken(token: unknown) {
   return g ?? null;
 }
 
+/** "O'Brien-Smith" → "obriensmith": case, accents, spaces, hyphens and apostrophes don't matter. */
+const squash = (s: string | null | undefined) =>
+  (s ?? "").normalize("NFKD").toLowerCase().replace(/[^a-z]/g, "");
+
+/** Every last name that opens this invitation: theirs, the last word of their name, their plus-one's. */
+function lastNames(g: GuestRow, plusOne: string | null) {
+  const last = (full: string | null) => full?.trim().split(/\s+/).pop() ?? "";
+  const names = [g.last_name, last(g.name), last(plusOne)];
+  // A hyphenated or two-part last name also opens with either half.
+  for (const n of [g.last_name, plusOne?.trim().split(/\s+/).slice(1).join(" ")]) names.push(...(n ?? "").split(/[\s-]+/));
+  return new Set(names.map(squash).filter((n) => n.length > 1));
+}
+
+/** The paper-invitation lookup: the 4-digit code plus any last name on that invitation. */
+export async function guestByCode(code: unknown, lastName: unknown) {
+  if (typeof code !== "string" || typeof lastName !== "string") return null;
+  const pin = code.replace(/\D/g, "");
+  const typed = squash(lastName);
+  if (!/^\d{4}$/.test(pin) || typed.length < 2) return null;
+  const [g] = await db()<(GuestRow & { plus_one_name: string | null })[]>`
+    select g.*, r.plus_one_name from guests g left join rsvps r on r.guest_id = g.id where g.pin = ${pin}`;
+  return g && lastNames(g, g.plus_one_name).has(typed) ? g : null;
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** One guest typed in at /admin (Add guest / Edit). Blank strings mean "none". */

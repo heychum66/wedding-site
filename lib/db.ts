@@ -46,6 +46,8 @@ export type RsvpRow = {
 export type GuestRow = {
   id: string;
   invite_token: string;
+  /** The 4-digit code written on the paper invitation. Postgres picks a unique one on insert. */
+  pin: string;
   name: string;
   first_name: string | null;
   last_name: string | null;
