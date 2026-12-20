@@ -46,7 +46,6 @@ async function GuestList() {
     plus_one: g.plus_one,
     plus_one_name: g.plus_one_name,
     side: g.side,
-    texted_at: g.texted_at?.toISOString() ?? null,
     emailed_at: g.emailed_at?.toISOString() ?? null,
     attending: g.attending,
     replied_party: g.replied_party,
@@ -62,10 +61,9 @@ async function GuestList() {
           node: (
             <AdminGuests
               guests={invites}
-              inviteText={site.inviteText}
               couple={site.names}
               maxExtra={site.maxPartySize - 1}
-              test={{ on: settings.test_mode, phone: settings.test_phone, email: settings.test_email }}
+              test={{ on: settings.test_mode, email: settings.test_email }}
               canEmail={emailEnabled()}
             />
           ),

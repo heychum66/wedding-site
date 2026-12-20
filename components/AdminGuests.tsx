@@ -17,7 +17,6 @@ export type GuestListRow = {
   plus_one: boolean | null;
   plus_one_name: string | null;
   side: string | null;
-  texted_at: string | null;
   emailed_at: string | null;
   attending: boolean | null;
   replied_party: number | null;
@@ -39,34 +38,24 @@ type Draft = {
 };
 const blankDraft: Draft = { first_name: "", last_name: "", phone: "", email: "", extra: 0, plus_one: null, side: "" };
 
-type Filter = "all" | "unsent" | "waiting" | "replied";
+type Filter = "all" | "waiting" | "replied";
 
 const noSubscribe = () => () => {};
 const browserOrigin = () => process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-/** Digits for the sms: link. Ten-digit numbers are assumed to be US. */
-function smsNumber(phone: string) {
-  const digits = phone.replace(/[^\d+]/g, "");
-  if (/^\d{10}$/.test(digits)) return "+1" + digits;
-  if (/^1\d{10}$/.test(digits)) return "+" + digits;
-  return digits;
-}
-
 export default function AdminGuests({
   guests,
-  inviteText,
   couple,
   test,
   maxExtra,
   canEmail,
 }: {
   guests: GuestListRow[];
-  inviteText: string;
   couple: { first: string; second: string };
-  /** Test mode: invite texts go to this number instead of the guest's (null means none set yet). */
-  test: { on: boolean; phone: string | null; email: string | null };
+  /** Test mode: invite emails go to this address instead of the guest's (null means none set yet). */
+  test: { on: boolean; email: string | null };
   /** Most people one guest may bring along. */
   maxExtra: number;
   /** Whether the site can send email (Gmail is set up). */
@@ -96,15 +85,13 @@ export default function AdminGuests({
   // Links use the address you're on (the server render has none, so they fill in after load).
   const origin = useSyncExternalStore(noSubscribe, browserOrigin, () => "");
   const link = (g: GuestListRow) => `${origin}/invite?i=${g.invite_token}`;
-  const message = (g: GuestListRow) =>
-    inviteText.replaceAll("{first}", g.first_name || g.name).replaceAll("{name}", g.name).replaceAll("{link}", link(g));
 
   const replied = rows.filter((g) => g.attending != null);
   const seats = rows.reduce((a, g) => a + g.party_size, 0);
   const sides = [...new Set(rows.map((g) => g.side).filter((x): x is string => Boolean(x)))].sort();
   const bringing = rows.filter((g) => g.plus_one).length;
   const shown = rows.filter((g) => !side || g.side === side).filter((g) =>
-    filter === "unsent" ? !g.texted_at && !g.emailed_at : filter === "waiting" ? g.attending == null : filter === "replied" ? g.attending != null : true,
+    filter === "waiting" ? g.attending == null : filter === "replied" ? g.attending != null : true,
   );
 
   async function upload(e: ChangeEvent<HTMLInputElement>) {
@@ -208,19 +195,11 @@ export default function AdminGuests({
     }
   }
 
-  function markTexted(g: GuestListRow) {
-    if (test.on) return; // a test text didn't reach the guest
-    const now = new Date().toISOString();
-    setRows((rs) => rs.map((r) => (r.id === g.id ? { ...r, texted_at: now } : r)));
-    fetch(`/api/admin/guests/${g.id}/texted`, { method: "POST", keepalive: true }).catch(() => {});
-  }
-
-  async function copy(g: GuestListRow, what: "link" | "text") {
+  async function copy(g: GuestListRow, what: "link") {
     try {
-      await navigator.clipboard.writeText(what === "link" ? link(g) : message(g));
+      await navigator.clipboard.writeText(link(g));
       setCopied(g.id + what);
       setTimeout(() => setCopied((c) => (c === g.id + what ? null : c)), 1600);
-      if (what === "text") markTexted(g);
     } catch {
       setStatus({ text: "Couldn't copy. Your browser blocked it.", err: true });
     }
@@ -333,13 +312,11 @@ export default function AdminGuests({
             <div>{rows.length}<small>Guests</small></div>
             <div>{bringing}<small>Bringing a plus-one</small></div>
             <div>{seats}<small>Seats offered</small></div>
-            <div>{rows.filter((g) => g.texted_at || g.emailed_at).length}<small>Invited</small></div>
             <div>{replied.length}<small>Replied</small></div>
           </div>
           <div className="filters" role="group" aria-label="Show">
             {([
               ["all", "Everyone"],
-              ["unsent", "Not invited"],
               ["waiting", "No reply yet"],
               ["replied", "Replied"],
             ] as const).map(([k, label]) => (
@@ -369,7 +346,7 @@ export default function AdminGuests({
               <th>Phone</th>
               <th>Can bring</th>
               <th>Reply</th>
-              <th>Invited</th>
+              <th>Emailed</th>
               <th><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -407,31 +384,11 @@ export default function AdminGuests({
                     <span className={"pill " + (g.attending ? "y" : "n")}>{g.attending ? `Yes · ${g.replied_party}` : "No"}</span>
                   )}
                 </td>
-                <td data-label="Invited" style={{ whiteSpace: "nowrap" }}>
-                  {!g.texted_at && !g.emailed_at && "–"}
-                  {g.texted_at && <>Texted {when(g.texted_at)}</>}
-                  {g.texted_at && g.emailed_at && <br />}
-                  {g.emailed_at && <>Emailed {when(g.emailed_at)}</>}
+                <td data-label="Emailed" style={{ whiteSpace: "nowrap" }}>
+                  {g.emailed_at ? when(g.emailed_at) : "–"}
                 </td>
                 <td className="c-acts">
                   <span className="acts">
-                    {test.on && !test.phone ? (
-                      <button className="del go" type="button" disabled title="Add your phone in the test mode box at the top">
-                        Text invite
-                      </button>
-                    ) : (test.on ? test.phone : g.phone) ? (
-                      <a
-                        className="del go"
-                        href={`sms:${smsNumber((test.on ? test.phone : g.phone)!)}?&body=${encodeURIComponent(message(g))}`}
-                        onClick={() => markTexted(g)}
-                      >
-                        {test.on ? "Text invite (to you)" : "Text invite"}
-                      </a>
-                    ) : (
-                      <button className="del go" type="button" onClick={() => copy(g, "text")}>
-                        {copied === g.id + "text" ? "Copied" : "Copy message"}
-                      </button>
-                    )}
                     {canEmail && g.email && (
                       <button className="del go" type="button" disabled={mailing === g.id || (test.on && !test.email)} onClick={() => emailInvite(g)} title={test.on && !test.email ? "Add your email in the test mode tab" : undefined}>
                         {mailing === g.id ? "Sending…" : test.on ? "Email invite (to you)" : g.emailed_at ? "Email again" : "Email invite"}

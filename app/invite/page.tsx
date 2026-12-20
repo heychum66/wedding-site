@@ -23,7 +23,7 @@ const CALENDARS = [
 ];
 
 /**
- * The digital invitation: what a guest opens from their text. Its own page, no site nav:
+ * The digital invitation: what a guest opens after entering their code on /rsvp. Its own page, no site nav:
  * the invitation card, the reply form, the two stops, and a way into the full website.
  */
 export default function Invite() {
