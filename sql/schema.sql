@@ -87,3 +87,7 @@ alter table rsvps enable row level security;
 alter table rsvp_attempts enable row level security;
 alter table guests enable row level security;
 alter table app_settings enable row level security;
+
+-- One row per scheduler that pings /api/keepalive (Vercel cron, GitHub Actions), so you can see it's running.
+create table if not exists keepalive (source text primary key, pinged_at timestamptz not null default now(), count int not null default 1);
+alter table keepalive enable row level security;
