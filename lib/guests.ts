@@ -113,7 +113,7 @@ export async function sendConfirmationEmail(
   r: Confirmed,
   link: string,
   changed: boolean,
-  opts: { firstName?: string | null; testFor?: string; website?: string } = {},
+  opts: { firstName?: string | null; testFor?: string; website?: string; seats?: number } = {},
 ) {
   const { subject, text, html } = confirmationEmail(r, link, changed, opts);
   await send(to, subject, text, html, opts.testFor);

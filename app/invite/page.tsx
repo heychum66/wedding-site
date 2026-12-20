@@ -69,7 +69,6 @@ export default function Invite() {
               deadline={site.rsvpDeadline}
               requireContact={site.requireContact}
               dateLabel={dateShort}
-              greet={false}
             />
           </div>
         </div>
