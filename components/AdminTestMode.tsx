@@ -8,7 +8,6 @@ type Settings = { test_mode: boolean; test_phone: string | null; test_email: str
 /** The switch between rehearsing (everything comes to you) and sending to guests for real. */
 export default function AdminTestMode({ settings }: { settings: Settings }) {
   const router = useRouter();
-  const [phone, setPhone] = useState(settings.test_phone ?? "");
   const [email, setEmail] = useState(settings.test_email ?? "");
   const [confirming, setConfirming] = useState(false);
   const [status, setStatus] = useState({ text: "", err: false });
@@ -23,7 +22,7 @@ export default function AdminTestMode({ settings }: { settings: Settings }) {
       const res = await fetch("/api/admin/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ test_mode: testMode, test_phone: phone, test_email: email }),
+        body: JSON.stringify({ test_mode: testMode, test_phone: settings.test_phone ?? "", test_email: email }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -46,16 +45,12 @@ export default function AdminTestMode({ settings }: { settings: Settings }) {
         <span className="testmode-pill">{on ? "Test mode is on" : "Live: sending to guests"}</span>
         <p>
           {on
-            ? "Nothing goes to guests. Invite texts open addressed to your phone, and RSVP confirmation emails go to your email."
-            : "Invite texts and emails go to the guests themselves."}
+            ? "Nothing goes to guests. Invite and RSVP confirmation emails go to your email."
+            : "Invite and confirmation emails go to the guests themselves."}
         </p>
       </div>
       {on ? (
         <form className="testmode-form" onSubmit={(e) => save(true, e)}>
-          <div className="f">
-            <label htmlFor="t-phone">Your phone (test texts)</label>
-            <input id="t-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} />
-          </div>
           <div className="f">
             <label htmlFor="t-email">Your email (test emails)</label>
             <input id="t-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} />
