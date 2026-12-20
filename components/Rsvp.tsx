@@ -133,15 +133,18 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
   const comingSeats = f.seatOn.flatMap((on, i) => (on ? [i] : []));
   const coming = yes ? 1 + comingSeats.length : 0;
 
+  // Seat 2 is "your guest" on a 2-seat invitation, otherwise "guest 1", "guest 2"…, on the card and in messages alike.
+  const guestLabel = (i: number) => (seats === 2 ? "your guest" : `guest ${i + 1}`);
+
   function problem(): [string, string] | null {
     if (!f.att) return ["Let us know if you'll be there.", "att-y"];
     if (!f.name.trim()) return ["Add your name so we know who's coming.", "r-name"];
     if (yes && !meals.includes(f.meal)) return ["Pick your dinner.", "r-meal"];
     if (yes) {
       const open = f.seatOn.findIndex((v) => v == null);
-      if (open !== -1) return [`Let us know if guest ${open + 2} is coming.`, `s${open}-y`];
+      if (open !== -1) return [`Let us know if ${guestLabel(open)} is coming.`, `s${open}-y`];
       const hungry = comingSeats.find((i) => !meals.includes(f.others[i]?.meal ?? ""));
-      if (hungry != null) return [`Pick a dinner for guest ${hungry + 2}.`, `r-o${hungry}-meal`];
+      if (hungry != null) return [`Pick a dinner for ${guestLabel(hungry)}.`, `r-o${hungry}-meal`];
     }
     if ((!admin || f.email.trim()) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()))
       return ["Add your email so we can send you a confirmation.", "r-email"];
@@ -317,8 +320,8 @@ export default function Rsvp({ meals, maxParty, deadline, requireContact, dateLa
           const n = i + 2;
           return (
             <fieldset className={"person" + (on === false ? " off" : "")} key={i}>
-              <legend className="person-h">Seat {n} · {seats === 2 ? "Your guest" : `Guest ${n - 1}`}</legend>
-              <div className="choice" role="radiogroup" aria-label={`Is guest ${n - 1} coming?`}>
+              <legend className="person-h">Seat {n} · {guestLabel(i)}</legend>
+              <div className="choice" role="radiogroup" aria-label={`Is ${guestLabel(i)} coming?`}>
                 <input type="radio" name={`s${i}`} id={`s${i}-y`} checked={on === true} onChange={() => setSeat(i, true)} />
                 <label htmlFor={`s${i}-y`}>Coming</label>
                 <input type="radio" name={`s${i}`} id={`s${i}-n`} checked={on === false} onChange={() => setSeat(i, false)} />
