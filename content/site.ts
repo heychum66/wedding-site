@@ -6,6 +6,11 @@ export type Link = { href: string; label: string };
 export const site = {
   names: { first: "Evan", second: "Remy" },
 
+  /** The site's real address: QR codes, email links and share previews all use it on the live site. */
+  url: "https://www.remyevan.com",
+  /** The old Vercel address. Visits there are sent on to `url`. */
+  oldHost: "wedding-site-flax-sigma.vercel.app",
+
   /** The wedding day, as a calendar date in the ceremony timezone. */
   date: "2027-09-18",
   timezone: "America/New_York",
